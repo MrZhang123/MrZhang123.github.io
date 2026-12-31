@@ -3,6 +3,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # 在换季日重建首页等静态页面的分享标签。
+  schedule:
+    - cron: '7 0 1 3,6,9,12 *'
+      timezone: Asia/Shanghai
   workflow_dispatch:
 
 permissions:

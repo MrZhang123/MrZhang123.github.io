@@ -4,7 +4,7 @@ import { join, sep } from 'node:path';
 import { imageMetadata } from 'astro/assets/utils';
 import { XMLValidator } from 'fast-xml-parser';
 import { parse } from 'parse5';
-import { origin, author, name, twitter, paper, defaultShareImage } from '../src/site.mjs';
+import { origin, author, name, twitter, paper, defaultShareImage, shareImages } from '../src/site.mjs';
 
 const read = path => readFileSync(join('dist',path),'utf8');
 const files = new Set(readdirSync('dist',{ recursive:true })
@@ -37,6 +37,13 @@ for (const post of posts) {
 
 // 分享卡片须直接出现在 HTML 中，爬虫无需执行脚本。
 const sizes = new Map();
+for (const image of Object.values(shareImages)) {
+  const path = new URL(image.url).pathname.slice(1);
+  const size = await imageMetadata(readFileSync(join('dist', path)), path);
+  assert.deepEqual([size.format, size.width, size.height], ['png', 1200, 630], path);
+  sizes.set(path, size);
+}
+assert.equal(sizes.size, 4, '四季分享图应各有一个独立网址');
 async function verifyHead(doc, file) {
   const head = doc.childNodes.find(n => n.tagName === 'html').childNodes.find(n => n.tagName === 'head');
   const metas = head.childNodes.filter(n => n.tagName === 'meta')
@@ -60,18 +67,14 @@ async function verifyHead(doc, file) {
   for (const key of ['title','description','image','image:alt']) assert.equal(get('twitter:'+key), get('og:'+key), file);
   const image = new URL(get('og:image'));
   assert(['http:', 'https:'].includes(image.protocol), file);
-  if (!post) assert.equal(image.href, defaultShareImage.url, file);
+  assert.equal(image.href, post ? post.ogImage : defaultShareImage.url, file);
   if (image.origin === origin) {
     const path = decodeURIComponent(image.pathname).slice(1).normalize('NFC');
     assert(files.has(path), file+' → '+path);
     if (!sizes.has(path)) sizes.set(path, await imageMetadata(readFileSync(join('dist', path)), path));
-    const {width, height, format} = sizes.get(path);
+    const {width, height} = sizes.get(path);
     assert.equal(get('og:image:width'), String(width), file);
     assert.equal(get('og:image:height'), String(height), file);
-    if (file === 'index.html') {
-      assert.deepEqual([width, height], [1200, 630]);
-      assert(['png','jpg','jpeg'].includes(format));
-    }
   }
   if (!post && file !== 'index.html') return;
   const script = head.childNodes.find(n => n.tagName === 'script' && n.attrs.some(a => a.name === 'type' && a.value === 'application/ld+json'));

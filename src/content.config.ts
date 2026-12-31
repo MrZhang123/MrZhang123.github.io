@@ -21,6 +21,7 @@ const posts = defineCollection({
     date: z.iso.date(),
     updated: z.iso.date().optional(),
     summary: z.string().min(1),
+    ogImage: z.string().trim().min(1).optional(),
     cover: z.string().trim().min(1).optional(),
     coverAlt: z.string().trim().min(1).optional(),
     tags: labels,

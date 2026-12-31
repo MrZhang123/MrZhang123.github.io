@@ -21,6 +21,15 @@
 3. 使用 README 里的 `npm run new` 创建文章。正文沿用作者语气，保留出处、引文、代码和图片说明。正文从二级标题开始。双链改为已验证的站内地址，嵌入笔记仅展开公开部分。
 4. 明确核对 `title`、`date`、`author`、`summary`、非空 `categories` 和 `tags`。有公众号文章再填 `wechat`。确认可公开后去掉草稿标记。不要提交私稿，`public/` 中的附件不会被草稿标记隐藏。
 
+## 社交分享与 SEO
+
+- 公共标签由 `src/layouts/Site.astro` 直接写入静态 HTML 的 `<head>`。Open Graph 和 X Card 共用标题、摘要、图片绝对网址和图片说明。保留 `og:site_name`、`og:locale`（`zh_CN`）和 `twitter:card`（`summary_large_image`）。浅色、深色两套 `theme-color` 与 `src/styles/global.css` 的 `--paper` 保持一致。
+- 统一读取 `src/site.mjs`。网页 `meta[name="author"]`、`article:author` 和 JSON-LD 的 `author.name` 使用 `Joris`，`twitter:site` 和 `twitter:creator` 使用 `@joris_zhang`。历史文章的 Markdown 和文章索引保留原署名。
+- 文章页按北京时间当天零点将 `date` 和 `updated` 输出为 ISO 8601 格式的 `article:published_time` 和 `article:modified_time`。缺少 `updated` 时沿用 `date`。每个标签单独输出一个 `article:tag`。
+- 构建时通过 `src/pages/og-[season].png.ts` 和 `src/lib/og.ts` 生成 4 张 1200 × 630 的公共 PNG。首页按构建时的北京时间选季节，文章按 `date` 的月份固定选图，月份和北京地标见 `src/seasons.mjs`。不要逐篇生成图片或自动抓取正文首图。秋景沿用旧网址 `/og-default.png`。
+- 文章用 `ogImage` 手动覆盖，兼容旧的 `cover`。自定义图片说明用 `coverAlt`。JSON-LD、Open Graph 和 X Card 使用同一绝对图片网址，已知尺寸时输出真实宽高。更换字标或栏目文字时同步检查宋体子集和方形裁切范围。
+- 修改分享逻辑或封面后，构建时由 `scripts/verify.mjs` 检查标签和站内图片。抽查首页、`/post/2026/year-summary/` 及受影响文章生成的 `<head>`。获授权发布后，等 GitHub Pages 部署成功，再核对线上标签并请求其中的图片绝对网址，确认返回 HTTP 200、图片类型和实际尺寸与构建结果一致。
+
 ## 保证兼容
 
 - HTML、Markdown、RSS、站点地图、结构化数据和 AI 索引共享同一份正文与元数据。修改字段时同步检查 `src/lib/markdown.ts`、`src/pages/index.json.ts`、`src/pages/llms.txt.ts` 和文章页。

@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { origin } from '../site.mjs';
+import { origin, shareImageForMonth } from '../site.mjs';
 
 export type Post = CollectionEntry<'posts'>;
 export type Kind = 'tags' | 'categories';
@@ -44,7 +44,10 @@ export function readingGroups(olderPosts: Post[]) {
 export function metadata(post: Post) {
   const { title, author, date, updated, categories, tags, summary, wechat } = post.data;
   const url = absolute(pathOf(post));
-  return { title, author, date, updated: updated ?? date, summary, categories, tags, url, markdown: url + 'index.md', wechat };
+  // 兼容曾经手填的 cover。正文配图与社交分享图互相独立。
+  const seasonal = shareImageForMonth(Number(date.slice(5, 7)));
+  const ogImage = new URL(post.data.ogImage ?? post.data.cover ?? seasonal.url, url).href;
+  return { title, author, date, updated: updated ?? date, summary, categories, tags, url, ogImage, markdown: url + 'index.md', wechat };
 }
 
 export function terms(posts: Post[], kind: Kind) {

@@ -72,7 +72,7 @@ npm run new -- selected-essay --from "/path/to/公开定稿.md" --date 2026-12-3
 
 正文有至少 3 个二级标题时显示目录。没有二级标题的旧文按三级标题判断。正文居中，最大宽度 632px。窗口宽度达到 1160px 时，在右侧显示目录，较窄时折叠在正文前。填写 `wechat` 后，文末显示「在微信阅读」。
 
-分享封面可在文章头部填写 `cover: "/post/2026/reading-notes/img/01.jpg"` 和图片说明 `coverAlt`。未指定封面时，优先使用开篇独占一段的图片，其他情况使用 `public/og-default.png`。构建会检查站内分享图的文件和尺寸。
+全站共用 4 张构建生成的北京四季分享图（1200 × 630 PNG）。文章按发布日期选图，改稿和换季都不会改变它。正文插图只用于阅读。需要单独指定分享图时，在文章头部填写 `ogImage: "/post/2026/reading-notes/img/share.png"` 和图片说明 `coverAlt`。也可填相对文章的路径或完整图片网址。`ogImage` 优先于旧的 `cover` 字段。
 
 网页作者和 X 账号在 `src/site.mjs` 设置，历史文章的 Markdown 和文章索引保留原署名。分享时间按北京时间当天零点输出，未填写 `updated` 时沿用发布日期。
 
@@ -86,4 +86,4 @@ npm run new -- selected-essay --from "/path/to/公开定稿.md" --date 2026-12-3
 
 仓库仅维护源码，`.github/workflows/pages.yml` 负责构建 Astro 站点并上传 `dist/`。仓库 Settings → Pages → Build and deployment 下的 Source 保持为 GitHub Actions。[GitHub Pages 设置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-合并请求运行检查和构建。推送到 main 或从 main 手动运行工作流才会部署。发布后抽查首页、至少一篇旧文、公众号链接、Markdown 全文、全文搜索、RSS 和站点地图。回滚时可重新部署已验证的 Astro 版本。
+合并请求运行检查和构建。推送到 main 或从 main 手动运行工作流会部署。首页和其他非文章页按构建时的北京时间选分享图。发布工作流还会在每年 3、6、9、12 月 1 日北京时间 00:07 定时重建，更新这些页面的分享标签。发布后抽查首页、至少一篇旧文、公众号链接、Markdown 全文、全文搜索、RSS 和站点地图。回滚时可重新部署已验证的 Astro 版本。

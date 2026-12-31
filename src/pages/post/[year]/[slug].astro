@@ -24,7 +24,7 @@ const { Content, headings } = await render(post);
 if (!post.rendered) throw new Error('无法读取文章正文 ' + post.id);
 const body = parseFragment(post.rendered.html);
 const { wordCount, minutes } = readingStats(body);
-const image = await articleImage(post, body);
+const image = await articleImage(m, post.data.coverAlt);
 // 部分早期文章以三级标题作为主章节。
 const depth = headings.some(h => h.depth === 2) ? 2 : 3;
 const contents = headings.filter(h => h.depth === depth);

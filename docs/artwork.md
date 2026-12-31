@@ -9,16 +9,23 @@
 | 9–11 月 | `autumn` | 居庸关长城 | 吴当「北望居庸天咫尺，白云红树倚高秋。」 |
 | 12–2 月 | `winter` | 故宫角楼 | 何景明「玉楼高对蓬莱雪，谁道宫中夜不寒。」 |
 
-`src/pages/index.astro` 在首屏渲染前按访客设备的当地月份设置 `data-season`，在当地午夜和标签页重新可见时复查日期。禁用脚本时默认显示秋季日景。默认分享图 `public/og-default.png`（1200 × 630）使用站点字标、纸色背景和居庸关秋景，不随季节切换。
+`src/pages/index.astro` 在首屏渲染前按访客设备的当地月份设置 `data-season`，在当地午夜和标签页重新可见时复查日期。禁用脚本时默认显示秋季日景。
 
 | 位置 | 用途 |
 | --- | --- |
 | `public/beijing/*-day.webp` | 白底日景，以正片叠底融入纸色 |
 | `public/beijing/*-night.webp` | 黑底夜景，以滤色融入深色背景 |
-| `src/components/BeijingSeasons.astro` | 地标、季节、诗句、作者及「京」字印章 |
+| `src/seasons.mjs` | 首页与分享图共用的月份、地标和题诗数据 |
+| `src/components/BeijingSeasons.astro` | 长卷题字与「京」字印章 |
 | `src/styles/home.css` | 图片切换、题字位置、字体与渐隐效果 |
-| `src/components/Wordmark.astro` | 手写 Joris 矢量字标及站名，站名不以 Joris 开头时显示完整文字 |
+| `src/components/Wordmark.astro` 与 `Signature.svg` | 站名和与分享图共用的手写 Joris 矢量字标 |
 | `public/mark.svg` | 浏览器图标 |
+
+## 四季分享图
+
+`src/lib/og.ts` 用日景、纸色背景、字标和栏目名称合成四张 1200 × 630 PNG，文字居中以兼顾方形缩略图。春夏秋冬的网址依次为 `/og-spring.png`、`/og-summer.png`、`/og-default.png`、`/og-winter.png`。秋景保留原分享图网址。生成文件只写入 `dist/`。
+
+首页按构建时的北京时间选图，文章按发表月份选图。使用 `src/assets/og-serif.woff2` 中的 Noto Serif SC 600 字形子集（来源为 `@fontsource/noto-serif-sc` 6.0.1，许可见同目录的 OFL 文件）。更换字标或栏目文案时补齐用到的字形，构建遇到缺字会报错。
 
 ## 换图与题诗
 

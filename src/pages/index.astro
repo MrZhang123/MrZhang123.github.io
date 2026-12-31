@@ -5,6 +5,7 @@ import PostList from '../components/PostList.astro';
 import BeijingSeasons from '../components/BeijingSeasons.astro';
 import { pathOf, published, readingGroups, series } from '../lib/posts';
 import { name } from '../site.mjs';
+import { months } from '../seasons.mjs';
 import '../styles/home.css';
 
 const posts = await published();
@@ -19,13 +20,9 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
   .sort((a, b) => b.year.localeCompare(a.year));
 ---
 <Site>
-  <script slot="head" is:inline>
+  <script slot="head" define:vars={{ seasons: months }}>
     // 在头图渲染前按访客当地月份选图，静态站点无需在换季时重新构建。
     {
-      const seasons = [
-        'winter', 'winter', 'spring', 'spring', 'spring', 'summer',
-        'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'
-      ];
       let timer;
       const updateSeason = () => {
         const now = new Date();
