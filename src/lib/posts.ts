@@ -17,35 +17,28 @@ export async function published() {
   return posts.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id, 'en'));
 }
 
-// 首页只维护文章 ID，标题、链接和年份读自原文。
-const featuredPicks = [
-  { title: '投资笔记', ids: ['2025/operating-earnings', '2024/ipo', '2021/2021-newenergy'] },
-  { title: '软件工程', ids: ['2022/lock-condition-signal', '2022/file-system', '2019/2019-reacthooks'] },
-  { title: '读书与成长', ids: ['2025/ten-years-after-graduation', '2023/focus-and-task-switching', '2016/2016-thoughts'] },
-];
-
+// 首页「旧文重读」每组 5 篇，标题、链接和年份读自原文。
 const readingPicks = [
-  ['2025/lifetime-investing', '2024/ai3', '2023/pragmatic-programmer', '2019/2019-debtcrisisoverview', '2017/2017-pagination'],
-  ['2025/investment-wisdom-1', '2024/black-wukong', '2023/nodejs-event-loop', '2022/avoid-foolish-decisions', '2020/2020-blance-sheet'],
-  ['2025/product-and-value-creation', '2024/company-structure-5', '2023/nike-memo-1977', '2022/use-to-do-list', '2019/2019-tmux'],
-  ['2025/ai_and_write', '2024/company-structure-overview', '2023/walter-schloss', '2022/go-concurrency', '2020/2020_this_is_okr'],
+  ['2025/ten-years-after-graduation', '2025/lifetime-investing', '2024/ai3', '2023/pragmatic-programmer', '2019/2019-debtcrisisoverview'],
+  ['2025/operating-earnings', '2025/investment-wisdom-1', '2024/black-wukong', '2023/nodejs-event-loop', '2022/avoid-foolish-decisions'],
+  ['2022/file-system', '2025/product-and-value-creation', '2024/company-structure-5', '2023/nike-memo-1977', '2022/lock-condition-signal'],
+  ['2025/ai_and_write', '2024/company-structure-overview', '2023/walter-schloss', '2020/2020_this_is_okr', '2019/2019-reacthooks'],
+  ['2025/investment-wisdom-2', '2024/ipo', '2023/focus-and-task-switching', '2022/use-to-do-list', '2017/2017-pagination'],
+  ['2024/the-7-habits-1', '2024/20-lessons', '2023/debt-crisis-1', '2022/go-concurrency', '2021/2021-newenergy'],
+  ['2024/ai4', '2022/fllow-and-effect', '2020/2020-blance-sheet', '2019/2019-tmux', '2016/2016-thoughts'],
 ];
 
-export function homeSelections(olderPosts: Post[]) {
-  const available = new Map(olderPosts.filter(p => !p.data.draft).map(p => [p.id, p]));
+export function readingGroups(olderPosts: Post[]) {
+  const today = dateInBeijing();
+  const cutoff = (Number(today.slice(0, 4)) - 1) + today.slice(4);
+  const available = new Map(olderPosts.filter(p => !p.data.draft && p.data.date <= cutoff).map(p => [p.id, p]));
   function pick(id: string) {
     const post = available.get(id);
     available.delete(id);
     return post;
   }
-  const featured = featuredPicks.map(({title, ids}) => ({
-    title, items: ids.map(pick).filter(p => p !== undefined),
-  })).filter(group => group.items.length);
-  const today = dateInBeijing();
-  const cutoff = (Number(today.slice(0, 4)) - 1) + today.slice(4);
-  const selections = readingPicks.map(ids => ids.map(pick).filter((p): p is Post => !!p && p.data.date <= cutoff))
+  return readingPicks.map(ids => ids.map(pick).filter(post => post !== undefined))
     .filter(group => group.length > 0);
-  return { featured, selections };
 }
 
 export function metadata(post: Post) {

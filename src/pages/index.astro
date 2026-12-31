@@ -1,9 +1,8 @@
 ---
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
-import Follow from '../components/Follow.astro';
 import PostList from '../components/PostList.astro';
-import { homeSelections, pathOf, published, series } from '../lib/posts';
+import { pathOf, published, readingGroups, series } from '../lib/posts';
 import { name } from '../site.mjs';
 import '../styles/home.css';
 
@@ -12,7 +11,7 @@ const latest = posts.slice(0, 8);
 const [lead, ...recent] = latest;
 const groups = series(posts);
 const topics = groups.filter(group => group.id !== 'years');
-const { featured, selections } = homeSelections(posts.slice(latest.length));
+const selections = readingGroups(posts.slice(latest.length));
 // 早期有跨年发布的总结，回顾年份取自文章目录。
 const years = (groups.find(group => group.id === 'years')?.items ?? [])
   .map(post => ({ year: post.id.slice(0, 4), post }))
@@ -39,7 +38,7 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
 
     <section class="reading topics" aria-labelledby="topics">
       <div class="section-heading">
-        <h2 id="topics"><a href="/series/">专题阅读 <Icon name="arrow" size={16}/></a></h2>
+        <h2 id="topics"><a href="/series/">专题阅读 <span>查看全部</span><Icon name="arrow" size={16}/></a></h2>
       </div>
       <ul>
         {topics.map(topic => <li>
@@ -50,22 +49,6 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
       </ul>
     </section>
 
-    {featured.length > 0 && <section class="features" aria-labelledby="featured">
-      <div class="section-heading">
-        <h2 id="featured">精选文章</h2>
-        <a href="/categories/">全部分类 <Icon name="arrow" size={16}/></a>
-      </div>
-      <div class="picks">
-        {featured.map(group => <section>
-          <h3>{group.title}</h3>
-          {group.items.map(post => <a href={pathOf(post)}>
-            <span class:list={{ phrases: /[：，]/.test(post.data.title) }}>{post.data.title}</span>
-            <time datetime={post.data.date}>{post.data.date.slice(0, 4)}</time>
-          </a>)}
-        </section>)}
-      </div>
-    </section>}
-
     {selections.length > 0 && <section class="reading reread" aria-labelledby="reread">
       <div class="section-heading">
         <h2 id="reread">旧文重读</h2>
@@ -74,10 +57,11 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
         </button>}
       </div>
       <div id="reading-groups" aria-live="polite" aria-atomic="true">
-        {selections.map((group, i) => <ul hidden={i !== 0}>
+        {selections.map((group, i) => <ul inert={i !== 0}>
           {group.map(post => <li>
             <a href={pathOf(post)}>
-              <span>{post.data.title}</span><time datetime={post.data.date}>{post.data.date.slice(0, 4)}</time>
+              <span class:list={{ phrases: post.data.title.includes('：') }}>{post.data.title}</span>
+              <time datetime={post.data.date}>{post.data.date.slice(0, 4)}</time>
             </a>
           </li>)}
         </ul>)}
@@ -93,7 +77,6 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
       </a>)}
     </nav>
   </section>}
-  <Follow/>
 </Site>
 
 <script>
@@ -103,9 +86,9 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
     let current = 0;
     next.hidden = false;
     next.addEventListener('click', () => {
-      lists[current].hidden = true;
+      lists[current].inert = true;
       current = (current + 1) % lists.length;
-      lists[current].hidden = false;
+      lists[current].inert = false;
     });
   }
 </script>

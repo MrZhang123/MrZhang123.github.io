@@ -62,24 +62,24 @@ npm run new -- selected-essay --from "/path/to/公开定稿.md" --date 2026-12-3
 ### 维护首页
 
 - 最新文章自动展示前 8 篇，第一篇显示摘要。专题名称和篇数与专题页共用数据。年终回顾读取分类为「年终总结」的文章，按文章目录中的年份排列。
-- 在 `src/lib/posts.ts` 中按文章 ID 选文，例如 `2025/lifetime-investing`。精选文章由 `featuredPicks` 配置，每栏 3 篇，标题和日期自动读取。旧文重读由 `readingPicks` 配置，每组 5 篇，第一组默认展示，「换一组」依次切换。
-- 两处选文都跳过最新 8 篇和草稿。精选优先，旧文只展示发布满一年且未被选过的文章。
+- 「旧文重读」在 `src/lib/posts.ts` 的 `readingPicks` 中按文章 ID 配置，例如 `2025/lifetime-investing`。每组 5 篇，第一组默认展示，「换一组」依次切换。标题和年份自动读取。仅展示发布满一年的文章，跳过最新 8 篇、草稿和重复选文。
+- 桌面右栏依次显示专题和旧文。窗口宽度不超过 860px 时，专题收为一行「查看全部」入口，旧文排在它下方。年终回顾后直接显示页脚。
 - 布局在 `src/pages/index.astro`，首页样式在 `src/styles/home.css`。修改后检查桌面双栏、手机顺序、切换旧文以及年终回顾的链接。
 
 ### 文章页
 
 标题下显示发布日期、正文字数和预计阅读时长。`src/lib/reading.ts` 在构建时统计渲染后的正文，汉字逐字计算，英文单词和连续数字各计一次，跳过代码块、图片和公式。阅读时长按每分钟 350 字向上取整，最少 1 分钟。
 
-正文有至少 3 个二级标题时显示目录。没有二级标题的旧文按三级标题判断。桌面目录在右侧，窄屏目录折叠在正文前。填写 `wechat` 后，文末显示「在微信阅读」。
+正文有至少 3 个二级标题时显示目录。没有二级标题的旧文按三级标题判断。正文居中，最大宽度 632px。窗口宽度达到 1160px 时，在右侧显示目录，较窄时折叠在正文前。填写 `wechat` 后，文末显示「在微信阅读」。
 
 ### 订阅
 
-页头的「订阅」菜单、首页下方和文章末尾都提供微信公众号和 RSS 入口。RSS 窗口支持复制订阅地址或直接打开 XML。单个标签和分类页还可订阅当前主题。RSS 包含标题、摘要、日期、分类和原文链接。
+页头的「订阅」菜单提供微信公众号和 RSS 入口。文章页在文末提供这两个入口，首页和其他页面放在页脚。各处 RSS 链接打开同一个订阅窗口，支持复制订阅地址或直接打开 XML。单个标签和分类页还可订阅当前主题。RSS 包含标题、摘要、日期、分类和原文链接。
 
 订阅窗口复制的是 `src/site.mjs` 中正式域名下的地址。本地测试时直接打开 [本地订阅源](http://127.0.0.1:4321/index.xml) 查看当前构建，正式域名在部署后才会更新。
 
 ## 发布到 GitHub Pages
 
-原站从 main 根目录读取 Hugo 生成文件。新仓库仅维护源码，构建产物由 `.github/workflows/pages.yml` 上传。**首次推送新版到 main 前**，仓库管理员需在 Settings → Pages → Build and deployment 将 Source 设为 GitHub Actions，避免将源码作为静态站点发布。[GitHub Pages 设置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+仓库仅维护源码，`.github/workflows/pages.yml` 负责构建 Astro 站点并上传 `dist/`。仓库 Settings → Pages → Build and deployment 下的 Source 保持为 GitHub Actions。[GitHub Pages 设置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-合并请求运行检查和构建。推送到 main 或从 main 手动运行工作流才会部署。发布后抽查首页、至少一篇旧文、公众号链接、Markdown 全文、全文搜索、RSS 和站点地图。回滚时可重新部署已验证的 Astro 版本。若恢复旧 Hugo 站，需同时恢复旧发布文件和 Pages 的分支来源。
+合并请求运行检查和构建。推送到 main 或从 main 手动运行工作流才会部署。发布后抽查首页、至少一篇旧文、公众号链接、Markdown 全文、全文搜索、RSS 和站点地图。回滚时可重新部署已验证的 Astro 版本。

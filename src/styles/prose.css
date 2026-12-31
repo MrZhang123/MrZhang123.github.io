@@ -6,8 +6,6 @@
 .byline {display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;font-size:14px;line-height:1.65;color:var(--muted);font-variant-numeric:tabular-nums}
 .byline span {display:flex;align-items:center;gap:13px;white-space:nowrap}
 .byline span::before {content:"";width:3px;height:3px;background:currentColor;opacity:.7;border-radius:50%}
-.article-tools {margin-top:17px}
-.article-tools a,.article-tools button {padding-block:3px}
 .reading-progress {position:fixed;z-index:5;top:0;left:0;width:100%;height:3px;transform-origin:left;transform:scaleX(0);background:var(--accent)}
 .toc {display:none}
 .toc strong {font-size:15px;font-weight:500;letter-spacing:.04em;color:var(--muted)}
@@ -45,6 +43,7 @@
 .prose li {margin:.35em 0}
 .prose li::marker {color:var(--muted)}
 .prose img {display:block;margin:0 auto;max-width:100%;height:auto;border-radius:3px}
+.about .prose img {width:min(400px,100%);aspect-ratio:1954/624;margin:0;cursor:zoom-in}
 .prose img[role=button] {cursor:zoom-in}
 .prose iframe,.prose video {width:100%;max-width:100%;aspect-ratio:16/9;height:auto;margin:1.4em auto}
 .prose table {display:block;max-width:100%;overflow:auto;border-collapse:collapse;font-size:15px;line-height:1.7}
@@ -70,8 +69,9 @@
 #lightbox::backdrop {background:rgba(10,11,11,.88)}
 #lightbox button {top:20px;right:20px;position:fixed;color:white;background:#0009;padding:10px;border-radius:50%}
 #lightbox img {width:auto;max-height:90svh;object-fit:contain}
-@media(min-width:960px){
-  .reader.with-toc {max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:48px}
+/* 第一列占满居中的阅读栏，目录仅在右侧留白能容纳它时展开。 */
+@media(min-width:1160px){
+  .reader.with-toc {display:grid;grid-template-columns:100% 180px;gap:48px}
   .toc {display:block;align-self:start;position:sticky;top:54px;margin-top:8px;font-size:14px;line-height:1.6}
   .mobile-toc {display:none}
 }
@@ -91,7 +91,6 @@
   .meta-end {gap:8px;font-size:13px;margin:25px 0 18px}
   .meta-end .labels {gap:8px 10px}
   .siblings a {max-width:53%;font-size:15px}
-  .article-tools {column-gap:15px}
 }
 @media(max-width:360px){
   .post-head h1 {font-size:clamp(24px,7.8vw,28px)}

@@ -13,7 +13,12 @@ export async function getStaticPaths() {
   }));
   pages.push({
     params: {doc:'about/index'},
-    props: {body:'# 关于我\n\n' + author + ' · ' + frontmatter.date + ' · [原文](' + origin + '/about/)\n\n' + portable(about.split('---').slice(2).join('---')) + '\n'},
+    props: {body:`# ${frontmatter.title}
+
+${author} · ${frontmatter.date}${frontmatter.updated ? ' · 更新于 ' + frontmatter.updated : ''} · [原文](${origin}/about/)
+
+${portable(about.split('---').slice(2).join('---'))}
+`},
   });
   return pages;
 }

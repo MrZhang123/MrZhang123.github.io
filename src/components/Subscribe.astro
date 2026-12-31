@@ -27,7 +27,7 @@ const feeds = [...(feed ? [feed] : []), {label:'全部文章', path:'/index.xml'
 <script>
   const dialog = document.querySelector<HTMLDialogElement>('#subscribe')!;
   if (dialog.showModal) {
-    document.querySelectorAll<HTMLAnchorElement>('[data-rss]').forEach(link => {
+    document.querySelectorAll<HTMLAnchorElement>('[data-rss], .about a[href="/index.xml"]').forEach(link => {
       link.setAttribute('aria-haspopup', 'dialog');
       link.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

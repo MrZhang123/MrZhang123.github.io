@@ -11,17 +11,14 @@ import { name } from '../site.mjs';
 </section>
 
 <style>
-  .follow {display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:26px;margin-top:38px}
-  .follow h2 {font:600 18px/1.5 var(--serif);letter-spacing:.02em}
+  .follow {display:flex;justify-content:space-between;align-items:center;border-block:1px solid var(--rule);padding-block:24px}
+  .follow h2 {font:600 19px/1.5 var(--serif);letter-spacing:.02em}
   .follow div,.follow a {display:flex;align-items:center}
   .follow div {gap:24px;color:var(--accent);font-size:14px}
   .follow a {gap:5px}
   .follow a:hover {text-decoration:underline;text-underline-offset:4px}
-  :global(article) .follow {margin:0;border-bottom:1px solid var(--rule);padding-block:24px}
-  :global(article) .follow h2 {font-size:19px}
   @media(max-width:760px) {
-    .follow {flex-direction:column;align-items:flex-start;gap:14px;margin-top:30px;padding-top:19px}
-    :global(article) .follow {gap:12px;padding-block:20px}
-    :global(article) .follow h2 {font-size:18px}
+    .follow {flex-direction:column;align-items:flex-start;gap:12px;padding-block:20px}
+    .follow h2 {font-size:18px}
   }
 </style>

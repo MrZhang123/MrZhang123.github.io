@@ -32,12 +32,12 @@ const feed = items ? { label: title, path: Astro.url.pathname + 'index.xml' } : 
 {target ? <html lang="zh-CN">
   <head><meta charset="utf-8"/><title>{title}</title><link rel="canonical" href={absolute(target)}/><meta http-equiv="refresh" content={'0; url='+target}/></head>
   <body><a href={target}>前往新地址</a></body>
-</html> : <Site title={title} feed={feed}><div class="narrow">
+</html> : <Site title={title} feed={feed}>
   <header class="page-title">
     {items && <a href={Astro.url.pathname.startsWith('/tags/')?'/tags/':'/categories/'}>← {Astro.url.pathname.startsWith('/tags/')?'标签':'分类'}</a>}
     <h1>{title}</h1>
-    {feed && <p><a href={feed.path} type="application/rss+xml">订阅「{title}」的 RSS</a></p>}
+    {feed && <p><a href={feed.path} type="application/rss+xml" data-rss>订阅「{title}」的 RSS</a></p>}
   </header>
   {links && <div class="term-list">{links.map(g => <a href={g.path}>{g.label}<small>{g.items.length}</small></a>)}</div>}
   {items && byYear(items).map(g => <section class="year-group"><h2>{g.year}</h2><PostList items={g.items}/></section>)}
-</div></Site>}
+</Site>}

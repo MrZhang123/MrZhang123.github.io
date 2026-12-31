@@ -14,7 +14,7 @@ const inArchive = ['/post/', '/categories/', '/tags/'].some(path => Astro.url.pa
 const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categories/'], ['按标签浏览', '/tags/']];
 ---
 <!doctype html>
-<html lang="zh-CN" class:list={{ home, post: article }}>
+<html lang="zh-CN" class:list={{ home }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -78,9 +78,9 @@ const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categori
         <a href="/tags/">标签</a>
         <a href="/categories/">分类</a>
         <a href="/llms.txt">AI 索引</a>
-        {!home && !article && <>
-          <a href="/index.xml" type="application/rss+xml">RSS 订阅</a>
-          <a href="/about/#wechat">微信公众号</a>
+        {!article && <>
+          <a href="/index.xml" class="subscribe-link" type="application/rss+xml" data-rss>RSS 订阅</a>
+          <a href="/about/#wechat" class="subscribe-link">微信公众号</a>
         </>}
         <a href="https://github.com/MrZhang123">GitHub ↗</a>
       </nav>
@@ -102,7 +102,10 @@ const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categori
         }
       }
       document.addEventListener('click', closeOutside);
-      document.addEventListener('focusin', closeOutside);
+      // 点击正文时等 click 再收起导航，避免按下与松开之间链接移位。
+      document.addEventListener('focusin', event => {
+        if (event.target instanceof Element && event.target.matches(':focus-visible')) closeOutside(event);
+      });
       menu.addEventListener('click', () => {
         const open = nav.classList.toggle('open');
         menu.setAttribute('aria-expanded', String(open));

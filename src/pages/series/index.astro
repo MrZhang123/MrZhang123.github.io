@@ -1,24 +1,14 @@
 ---
 import Site from '../../layouts/Site.astro';
-import PostList from '../../components/PostList.astro';
 import Icon from '../../components/Icon.astro';
 import { published, series } from '../../lib/posts';
-const posts = await published();
-const groups = series(posts);
-const picks = ['2025/ten-years-after-graduation', '2026/engineering-in-the-ai-era', '2025/investment-wisdom-1'];
-const selected = picks.map(id => posts.find(p => p.id === id)).filter(p => p !== undefined);
+const groups = series(await published());
 ---
 <Site title="专题阅读">
-  <div class="narrow">
-    <header class="page-title"><h1>专题阅读</h1></header>
-    {groups.map((g,i) => <a href={'/series/'+g.id+'/'} class="series-row">
-      <span>0{i+1}</span>
-      <div><h2>{g.title} <small>{g.items.length} 篇</small></h2><p>{g.text}</p></div>
-      <Icon name="arrow" size={21}/>
-    </a>)}
-    {selected.length > 0 && <section class="year-group">
-      <h2>精选文章</h2>
-      <PostList items={selected} fullDate/>
-    </section>}
-  </div>
+  <header class="page-title"><h1>专题阅读</h1></header>
+  {groups.map((g,i) => <a href={'/series/'+g.id+'/'} class="series-row">
+    <span>0{i+1}</span>
+    <div><h2>{g.title} <small>{g.items.length} 篇</small></h2><p>{g.text}</p></div>
+    <Icon name="arrow" size={21}/>
+  </a>)}
 </Site>

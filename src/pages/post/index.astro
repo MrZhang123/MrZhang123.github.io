@@ -6,11 +6,9 @@ const posts = await published();
 const years = byYear(posts);
 ---
 <Site title="文章归档">
-  <div class="narrow">
-    <header class="page-title"><h1>文章归档</h1>
-      <p>共 {posts.length} 篇文章，跨越 {years.length} 个年份。按 <a href="/categories/">分类</a> 或 <a href="/tags/">标签</a> 查找。</p>
-    </header>
-    <nav class="yearnav" aria-label="按年份跳转">{years.map(group => <a href={'#y'+group.year}>{group.year}</a>)}</nav>
-    {years.map(g => <section id={'y'+g.year} class="year-group"><h2>{g.year}<small>{g.items.length} 篇</small></h2><PostList items={g.items}/></section>)}
-  </div>
+  <header class="page-title"><h1>文章归档</h1>
+    <p>共 {posts.length} 篇文章，跨越 {years.length} 个年份。按 <a href="/categories/">分类</a> 或 <a href="/tags/">标签</a> 查找。</p>
+  </header>
+  <nav class="yearnav" aria-label="按年份跳转">{years.map(group => <a href={'#y'+group.year}>{group.year}</a>)}</nav>
+  {years.map(g => <section id={'y'+g.year} class="year-group"><h2>{g.year}<small>{g.items.length} 篇</small></h2><PostList items={g.items}/></section>)}
 </Site>

@@ -1,14 +1,9 @@
-/* 保持导航、长卷和正文的左右边缘对齐。 */
 :root.home {
   --side-ink:#414741;
   --side-meta:#626c64;
   --year-ink:#56675c;
   --year-line:#ccd5ca;
   --year-dot:#a8b9ac;
-}
-:root.home:not([data-theme=dark]) {
-  --soft:#535c56;
-  --line:#e5e5dd;
 }
 :root.home[data-theme=dark] {
   --side-ink:var(--soft);
@@ -17,12 +12,12 @@
   --year-line:#445a56;
   --year-dot:#76978c;
 }
-.home .wrap {max-width:820px}
-.home .bottom {margin-top:26px}
+.home main {flex:none}
+.home .bottom {margin-top:0}
 .panorama {
-  aspect-ratio:820 / 178;
-  margin:6px 0 40px;
-  background:center / cover no-repeat url('/jiangnan-day.webp');
+  aspect-ratio:820 / 158;
+  margin:2px 0 17px;
+  background:50% 49% / 95% auto no-repeat url('/jiangnan-day.webp');
   mix-blend-mode:multiply;
 }
 [data-theme=dark] .panorama {
@@ -34,71 +29,64 @@
 .home-grid {
   display:grid;
   grid-template-columns:minmax(0,1fr) 254px;
-  grid-template-areas:"latest topics" "latest reread" "features features";
-  grid-template-rows:auto 1fr auto;
+  grid-template-areas:"latest topics" "latest reread";
+  grid-template-rows:auto 1fr;
   column-gap:28px;
 }
 .latest {grid-area:latest}
 .topics {grid-area:topics}
-.reread {grid-area:reread;padding-top:29px}
-.features {grid-area:features;margin-top:40px;border-top:1px solid var(--rule);padding-top:24px}
-.home-grid h2,.retrospect h2 {font:600 20px/1.45 var(--serif);letter-spacing:.045em}
+.reread {grid-area:reread;padding-top:18px}
+.home-grid h2,.retrospect h2 {font:600 18px/1.45 var(--serif);letter-spacing:.045em}
 .section-heading,.section-heading h2 a,.section-heading>a,.section-heading button:not([hidden]) {
   display:flex;align-items:center;justify-content:space-between;gap:6px;
 }
-.section-heading {padding-bottom:12px;min-height:44px;border-bottom:1px solid var(--rule)}
+.section-heading {padding-bottom:7px;min-height:36px;border-bottom:1px solid var(--rule)}
 .section-heading>a,.section-heading button {font-size:13px;color:var(--accent);min-height:30px}
 .section-heading>a:hover,.section-heading button:hover,.reading a:hover,.retrospect a:hover {
   text-decoration:underline;text-underline-offset:4px;
 }
-.lead {padding:18px 0 20px;border-bottom:1px solid var(--line)}
+.lead {padding:13px 0 14px;border-bottom:1px solid var(--line)}
 .lead>a,.latest .list a,.reading li a {
   display:flex;align-items:baseline;justify-content:space-between;gap:18px;
 }
 .lead h3,.reading li span {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
-.lead h3 {font:600 26px/1.5 var(--serif);letter-spacing:.012em}
+.lead h3 {font:600 23px/1.45 var(--serif);letter-spacing:.012em}
 .lead .translated {margin-left:-.5em}
-.lead p {margin-top:8px;color:var(--soft);line-height:1.8;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
-.latest .list a {padding:13px 0;font-size:17px;line-height:1.65;letter-spacing:.012em}
+.lead p {margin-top:4px;color:var(--soft);font-size:15px;line-height:1.68;text-wrap:pretty;overflow-wrap:anywhere}
+.latest .list a {padding:10px 0;font-size:16px;line-height:1.55;letter-spacing:.005em}
 .latest .list li:last-child a {border-bottom:none}
 .home-grid time,.reading small,.timeline a {
-  white-space:nowrap;font:400 14px/1.6 var(--digits);font-variant-numeric:tabular-nums;
+  white-space:nowrap;font:400 13px/1.6 var(--digits);font-variant-numeric:tabular-nums;
   letter-spacing:.012em;color:var(--muted);
 }
 
 /* 专题和旧文 */
 .reading {border-left:1px solid var(--line);padding-left:27px}
-.reading h2 {font-size:19px}
+.reading h2,.retrospect h2 {font-size:17px}
 #topics {width:100%}
+#topics span {display:none}
 #topics svg {color:var(--accent)}
-.reading ul {margin-top:9px}
-.reading li a {gap:16px;padding:8px 0;color:var(--side-ink);font-size:15px}
-.reading time,.reading small {color:var(--side-meta);font-size:13px;letter-spacing:0}
+.reading ul {margin-top:6px}
+.reading li a {gap:10px;padding:6px 0;color:var(--side-ink);font-size:14.5px;line-height:1.55}
+.reading time,.reading small {color:var(--side-meta);font-size:12.5px;letter-spacing:0}
 .reading time {letter-spacing:.025em}
-#reading-groups a {padding-block:10.5px}
+/* 各组共用同一格，最长的一组决定高度，换组时下方的时间线保持原位。 */
+#reading-groups {display:grid}
+#reading-groups ul {grid-area:1/1}
+#reading-groups ul[inert] {visibility:hidden}
+#reading-groups a {padding-block:7px;gap:8px;font-size:14px;line-height:1.6}
+#reading-groups span {text-wrap:balance}
+#reading-groups .phrases {word-break:keep-all}
 .reading li a:hover,.timeline a:hover {color:var(--accent)}
 
-/* 精选文章 */
-.features .section-heading {min-height:auto;border:0;padding:0}
-.picks {margin-top:19px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 30px}
-.picks section {display:grid;grid-template-rows:subgrid;grid-row:span 4}
-.picks h3 {font-size:15px;font-weight:500;color:var(--accent);letter-spacing:.025em;padding:0 0 9px;border-bottom:1px solid var(--line)}
-.picks a {display:flex;gap:12px;align-items:baseline;justify-content:space-between;line-height:1.65;font-size:15px;padding:10px 0}
-.picks a:first-of-type {padding-top:15px}
-.picks a:last-child {padding-bottom:0}
-.picks span {min-width:0;text-wrap:balance;overflow-wrap:anywhere}
-.picks .phrases {word-break:keep-all}
-.picks time {font-size:13px;letter-spacing:.025em;color:var(--side-meta)}
-
 /* 年终回顾 */
-.retrospect {border-top:1px solid var(--rule);margin-top:35px;padding-top:23px}
-.retrospect h2 {font-size:18px}
-.timeline {margin-top:20px;display:flex;justify-content:space-between;position:relative}
+.retrospect {border-top:1px solid var(--rule);margin-top:24px;padding:16px 0 20px}
+.timeline {margin-top:14px;display:flex;justify-content:space-between;position:relative}
 .timeline::before {content:"";position:absolute;inset:3px 18px auto;height:1px;background:var(--year-line)}
 .timeline a {color:var(--year-ink);letter-spacing:.02em;text-align:center;position:relative}
 .timeline a::before {
   content:"";display:block;width:7px;height:7px;border-radius:50%;
-  margin:0 auto 10px;background:var(--year-dot);box-shadow:0 0 0 4px var(--paper);
+  margin:0 auto 7px;background:var(--year-dot);box-shadow:0 0 0 4px var(--paper);
 }
 .timeline a:last-child {color:var(--accent);font-weight:600}
 .timeline a:last-child::before,.timeline a:is(:hover,:focus-visible)::before {
@@ -106,33 +94,28 @@
 }
 
 @media (max-width:860px) {
-  .home-grid {display:flex;flex-direction:column;gap:30px}
+  .home-grid {display:flex;flex-direction:column;gap:18px}
   .reading {border:0;padding:0}
-  .features {margin-top:0}
-  .picks {column-gap:22px}
-  .reading li a {padding-block:10.5px}
-  .panorama {margin-bottom:28px}
+  .topics ul {display:none}
+  .topics .section-heading {min-height:44px;padding-bottom:10px}
+  #topics a {min-height:40px}
+  #topics span {display:block;margin-left:auto;color:var(--accent);font:400 13px/1.5 "PingFang SC",sans-serif;letter-spacing:normal}
+  .reading ul {margin-top:3px}
+  .reading li a,#reading-groups a {font-size:15px;line-height:1.55;padding-block:10px;min-height:44px}
+  .reading time,.reading small {font-size:13px}
 }
 @media (max-width:760px) {
-  .features {padding:0;border:none}
-  .features .section-heading {min-height:44px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
-  .picks {grid-template-columns:minmax(0,1fr);gap:23px}
-  .picks section {display:block}
-  .picks h3 {font-size:15px;border-bottom:none;padding-bottom:0}
-  .picks a {font-size:16px;line-height:1.6;padding:9px 0}
-  .picks a:first-of-type {padding-top:12px}
-  .picks span {text-wrap:pretty}
+  .panorama {aspect-ratio:820 / 178;background-size:100% auto;margin-bottom:18px}
+  .lead {padding:11px 0 13px}
+  .lead h3 {font-size:21px}
+  .lead p {font-size:14px;line-height:1.7;margin-top:5px}
+  .lead>a {gap:12px}
+  .latest .list a {font-size:15.5px;min-height:44px;gap:9px}
+  .latest time {font-size:12.5px;letter-spacing:0}
+  .retrospect {margin-top:23px;padding:15px 0 12px}
 }
 @media (max-width:600px) {
-  .panorama {margin:10px 0 24px}
-  .lead h3 {font-size:22px}
-  .lead p {font-size:15px}
-  .lead>a,.latest .list a {gap:12px}
-  .latest .list a {font-size:16px}
-  .latest time {font-size:13px;letter-spacing:0}
-  .reading li a {font-size:16px}
-  .retrospect {margin-top:30px}
-  .timeline {display:grid;grid-template-columns:repeat(6,1fr);row-gap:14px}
+  .timeline {display:grid;grid-template-columns:repeat(6,1fr);row-gap:5px}
   .timeline::before {display:none}
   .timeline a {
     min-height:44px;
