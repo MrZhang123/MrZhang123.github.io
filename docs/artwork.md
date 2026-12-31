@@ -18,14 +18,14 @@
 | `src/seasons.mjs` | 首页与分享图共用的月份、地标和题诗数据 |
 | `src/components/BeijingSeasons.astro` | 长卷题字与「京」字印章 |
 | `src/styles/home.css` | 图片切换、题字位置、字体与渐隐效果 |
-| `src/components/Wordmark.astro` 与 `Signature.svg` | 站名和与分享图共用的手写 Joris 矢量字标 |
+| `src/components/Wordmark.astro` 与 `Signature.svg` | 页头站名和手写 Joris 矢量字标 |
 | `public/mark.svg` | 浏览器图标 |
 
 ## 四季分享图
 
-`src/lib/og.ts` 用日景、纸色背景、字标和栏目名称合成四张 1200 × 630 PNG，文字居中以兼顾方形缩略图。春夏秋冬的网址依次为 `/og-spring.png`、`/og-summer.png`、`/og-default.png`、`/og-winter.png`。秋景保留原分享图网址。生成文件只写入 `dist/`。
+`src/lib/og.ts` 生成四张 1200 × 630 的纯风景 PNG。春、夏、秋从首页日景中按地标位置取景，冬季使用单独绘制的 `src/assets/og-winter.png` 故宫雪景。春夏秋冬的路径依次为 `/og-spring.png`、`/og-summer.png`、`/og-default.png`、`/og-winter.png`。更换画面时同步更新 `src/site.mjs` 中的图片版本参数，保留原路径。生成文件只写入 `dist/`。
 
-首页按构建时的北京时间选图，文章按发表月份选图。使用 `src/assets/og-serif.woff2` 中的 Noto Serif SC 600 字形子集（来源为 `@fontsource/noto-serif-sc` 6.0.1，许可见同目录的 OFL 文件）。更换字标或栏目文案时补齐用到的字形，构建遇到缺字会报错。
+首页按构建时的北京时间选图，文章按发表月份选图。标题通过 `og:title` 和 `twitter:title` 单独提供，域名来自文章链接。图片不含文字，避免与客户端显示的标题重复。客户端可能在图下或图内展示标题，网站无法指定位置。
 
 ## 换图与题诗
 

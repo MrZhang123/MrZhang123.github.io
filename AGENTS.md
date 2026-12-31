@@ -27,7 +27,8 @@
 - 统一读取 `src/site.mjs`。网页 `meta[name="author"]`、`article:author` 和 JSON-LD 的 `author.name` 使用 `Joris`，`twitter:site` 和 `twitter:creator` 使用 `@joris_zhang`。历史文章的 Markdown 和文章索引保留原署名。
 - 文章页按北京时间当天零点将 `date` 和 `updated` 输出为 ISO 8601 格式的 `article:published_time` 和 `article:modified_time`。缺少 `updated` 时沿用 `date`。每个标签单独输出一个 `article:tag`。
 - 构建时通过 `src/pages/og-[season].png.ts` 和 `src/lib/og.ts` 生成 4 张 1200 × 630 的公共 PNG。首页按构建时的北京时间选季节，文章按 `date` 的月份固定选图，月份和北京地标见 `src/seasons.mjs`。不要逐篇生成图片或自动抓取正文首图。秋景沿用旧网址 `/og-default.png`。
-- 文章用 `ogImage` 手动覆盖，兼容旧的 `cover`。自定义图片说明用 `coverAlt`。JSON-LD、Open Graph 和 X Card 使用同一绝对图片网址，已知尺寸时输出真实宽高。更换字标或栏目文字时同步检查宋体子集和方形裁切范围。
+- 四季分享图使用铺满画面的纯风景。标题由 `og:title` 和 `twitter:title` 提供，标题和域名的排版由分享平台决定。不要在图里叠加字标、栏目、标题或网址。更新画面时同步调整 `src/site.mjs` 中的图片版本参数。
+- 文章用 `ogImage` 手动覆盖，兼容旧的 `cover`。自定义图片说明用 `coverAlt`。JSON-LD、Open Graph 和 X Card 使用同一绝对图片网址，已知尺寸时输出真实宽高。
 - 修改分享逻辑或封面后，构建时由 `scripts/verify.mjs` 检查标签和站内图片。抽查首页、`/post/2026/year-summary/` 及受影响文章生成的 `<head>`。获授权发布后，等 GitHub Pages 部署成功，再核对线上标签并请求其中的图片绝对网址，确认返回 HTTP 200、图片类型和实际尺寸与构建结果一致。
 
 ## 保证兼容
