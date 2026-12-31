@@ -1,0 +1,111 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import Follow from '../components/Follow.astro';
+import PostList from '../components/PostList.astro';
+import { homeSelections, pathOf, published, series } from '../lib/posts';
+import { name } from '../site.mjs';
+import '../styles/home.css';
+
+const posts = await published();
+const latest = posts.slice(0, 8);
+const [lead, ...recent] = latest;
+const groups = series(posts);
+const topics = groups.filter(group => group.id !== 'years');
+const { featured, selections } = homeSelections(posts.slice(latest.length));
+// 早期有跨年发布的总结，回顾年份取自文章目录。
+const years = (groups.find(group => group.id === 'years')?.items ?? [])
+  .map(post => ({ year: post.id.slice(0, 4), post }))
+  .sort((a, b) => a.year.localeCompare(b.year));
+---
+<Site>
+  <h1 class="sr-only">{name}</h1>
+  <div class="panorama" aria-hidden="true"></div>
+  <div class="home-grid">
+    <section class="latest" aria-labelledby="recent">
+      <div class="section-heading">
+        <h2 id="recent">最新文章</h2>
+        <a href="/post/">全部 {posts.length} 篇 <Icon name="arrow" size={16}/></a>
+      </div>
+      {lead && <article class="lead">
+        <a href={pathOf(lead)}>
+          <h3 class:list={{ translated: lead.data.title.startsWith('【') }}>{lead.data.title}</h3>
+          <time datetime={lead.data.date}>{lead.data.date.replaceAll('-', '.')}</time>
+        </a>
+        <p>{lead.data.summary}</p>
+      </article>}
+      <PostList items={recent} fullDate/>
+    </section>
+
+    <section class="reading topics" aria-labelledby="topics">
+      <div class="section-heading">
+        <h2 id="topics"><a href="/series/">专题阅读 <Icon name="arrow" size={16}/></a></h2>
+      </div>
+      <ul>
+        {topics.map(topic => <li>
+          <a href={'/series/' + topic.id + '/'}>
+            <span>{topic.title}</span><small>{topic.items.length} 篇</small>
+          </a>
+        </li>)}
+      </ul>
+    </section>
+
+    {featured.length > 0 && <section class="features" aria-labelledby="featured">
+      <div class="section-heading">
+        <h2 id="featured">精选文章</h2>
+        <a href="/categories/">全部分类 <Icon name="arrow" size={16}/></a>
+      </div>
+      <div class="picks">
+        {featured.map(group => <section>
+          <h3>{group.title}</h3>
+          {group.items.map(post => <a href={pathOf(post)}>
+            <span class:list={{ phrases: /[：，]/.test(post.data.title) }}>{post.data.title}</span>
+            <time datetime={post.data.date}>{post.data.date.slice(0, 4)}</time>
+          </a>)}
+        </section>)}
+      </div>
+    </section>}
+
+    {selections.length > 0 && <section class="reading reread" aria-labelledby="reread">
+      <div class="section-heading">
+        <h2 id="reread">旧文重读</h2>
+        {selections.length > 1 && <button type="button" id="next-group" aria-controls="reading-groups" hidden>
+          <Icon name="shuffle" size={15}/> 换一组
+        </button>}
+      </div>
+      <div id="reading-groups" aria-live="polite" aria-atomic="true">
+        {selections.map((group, i) => <ul hidden={i !== 0}>
+          {group.map(post => <li>
+            <a href={pathOf(post)}>
+              <span>{post.data.title}</span><time datetime={post.data.date}>{post.data.date.slice(0, 4)}</time>
+            </a>
+          </li>)}
+        </ul>)}
+      </div>
+    </section>}
+  </div>
+
+  {years.length > 0 && <section class="retrospect">
+    <h2 id="annual"><a href="/series/years/">年终回顾</a></h2>
+    <nav class="timeline" aria-labelledby="annual">
+      {years.map(({year, post}) => <a href={pathOf(post)} aria-label={year + ' 年回顾，' + post.data.title} title={post.data.title}>
+        {year}
+      </a>)}
+    </nav>
+  </section>}
+  <Follow/>
+</Site>
+
+<script>
+  const next = document.querySelector<HTMLButtonElement>('#next-group');
+  if (next) {
+    const lists = document.querySelectorAll<HTMLUListElement>('#reading-groups ul');
+    let current = 0;
+    next.hidden = false;
+    next.addEventListener('click', () => {
+      lists[current].hidden = true;
+      current = (current + 1) % lists.length;
+      lists[current].hidden = false;
+    });
+  }
+</script>

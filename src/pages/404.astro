@@ -1,0 +1,10 @@
+---
+import { absolute } from '../lib/posts';
+import Site from '../layouts/Site.astro';
+---
+<Site title="未找到文章" canonical={absolute("/404.html")}>
+  <div class="narrow empty">
+    <h1>404</h1><p>这里没有找到你要的内容。</p>
+    <a class="more" href="/post/">去归档里找找 →</a>
+  </div>
+</Site>

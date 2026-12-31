@@ -1,0 +1,13 @@
+---
+import '../styles/prose.css';
+import Site from '../layouts/Site.astro';
+import { Content, frontmatter } from '../content/about.md';
+import { absolute } from '../lib/posts';
+---
+<Site title={frontmatter.title} markdown={absolute('/about/index.md')}>
+  <article class="narrow about">
+    <header class="page-title"><h1>{frontmatter.title}</h1></header>
+    <div class="prose" id="wechat"><Content/></div>
+    <div class="article-tools"><a href="/about/index.md">查看 Markdown</a><a href="/index.xml">RSS 订阅</a></div>
+  </article>
+</Site>

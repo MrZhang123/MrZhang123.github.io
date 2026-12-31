@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="site-search" aria-label="搜索文章">
+  <form method="dialog" class="flex items-center gap-3">
+    <Icon name="search" size={22}/>
+    <input type="search" aria-label="关键词" autofocus placeholder="搜索文章标题、标签或正文" autocomplete="off"/>
+    <button aria-label="关闭搜索"><Icon name="close" size={22}/></button>
+  </form>
+  <div id="matches" aria-live="polite"></div>
+</dialog>
+<script>
+  import type { metadata } from '../lib/posts';
+  type IndexEntry = ReturnType<typeof metadata>;
+  type Pagefind = { search: (q:string) => Promise<{results: {data: () => Promise<{url:string}>}[]}> };
+  const modal = document.querySelector<HTMLDialogElement>('dialog#site-search')!;
+  const input = modal.querySelector('input')!;
+  const results = modal.querySelector<HTMLElement>('#matches')!;
+  const open = () => { modal.showModal(); input.select(); };
+  document.querySelector('#search-open')!.addEventListener('click', open);
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); modal.close(); }
+    if (e.key === 'Enter') { e.preventDefault(); results.querySelector('a')?.click(); }
+  });
+  modal.addEventListener('click', e => { if(e.target === modal) modal.close(); });
+
+  let entries: IndexEntry[] | undefined;
+  let pagefind: Pagefind | undefined;
+  let timer: number;
+  let revision = 0;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const id = ++revision;
+    const query = input.value.trim().toLowerCase();
+    results.textContent = query ? '搜索中…' : '';
+    if (!query) return;
+    timer = window.setTimeout(async () => {
+      try {
+        entries ??= await fetch('/index.json').then(res => res.json()) as IndexEntry[];
+        const hits = new Map<string,IndexEntry>();
+        const path = (p:IndexEntry) => new URL(p.url).pathname;
+        for (const p of entries) {
+          if ([p.title,...p.tags,...p.categories,p.summary].join(' ').toLowerCase().includes(query)) hits.set(path(p),p);
+        }
+        if (import.meta.env.PROD) {
+          try {
+            const modulePath = '/pagefind/pagefind.js';
+            pagefind ??= await import(/* @vite-ignore */ modulePath) as Pagefind;
+            const {results: fulltext} = await pagefind.search(query);
+            for (const match of await Promise.all(fulltext.slice(0,50).map(x => x.data()))) {
+              const post = entries.find(p => path(p) === match.url);
+              if (post) hits.set(path(post),post);
+            }
+          } catch { /* 索引资源暂时不可用时，保留标题和摘要结果。 */ }
+        }
+        if (id !== revision) return;
+        results.textContent = hits.size ? '' : '没有匹配的文章，请换个关键词。';
+        for (const [url, post] of hits) {
+          const a = document.createElement('a');
+          const time = document.createElement('time');
+          a.href = url;
+          a.textContent = post.title;
+          time.textContent = post.date;
+          a.append(time);
+          results.append(a);
+        }
+      } catch {
+        if(id === revision) results.textContent = '索引加载失败，请稍后重试。';
+      }
+    }, 130);
+  });
+</script>

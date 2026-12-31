@@ -1,0 +1,72 @@
+---
+import {render} from 'astro:content';
+import 'katex/dist/katex.min.css';
+import '../../../styles/prose.css';
+import Site from '../../../layouts/Site.astro';
+import Follow from '../../../components/Follow.astro';
+import Icon from '../../../components/Icon.astro';
+import {published,metadata,pathOf,term} from '../../../lib/posts';
+import { readingStats } from '../../../lib/reading';
+
+export async function getStaticPaths() {
+  const posts = await published();
+  return posts.map((post,i) => {
+    const [year,slug]=post.id.split('/');
+    return { params:{year,slug}, props:{ post, newer:posts[i-1], older:posts[i+1] } };
+  });
+}
+const {post,older,newer}=Astro.props;
+const m=metadata(post);
+const { Content, headings } = await render(post);
+if (!post.rendered) throw new Error('无法读取文章正文 ' + post.id);
+const { wordCount, minutes } = readingStats(post.rendered.html);
+// 部分早期文章以三级标题作为主章节。
+const depth = headings.some(h => h.depth === 2) ? 2 : 3;
+const contents = headings.filter(h => h.depth === depth);
+const annual = m.categories.includes('年终总结');
+const ld = {
+  '@context':'https://schema.org', '@type':'BlogPosting', url:m.url, mainEntityOfPage:m.url,
+  headline:m.title, description:m.summary, datePublished:m.date, dateModified:m.updated,
+  wordCount, timeRequired:'PT'+minutes+'M',
+  author:{'@type':'Person',name:m.author}, inLanguage:'zh-CN', keywords:m.tags, articleSection:m.categories, sameAs:m.wechat,
+};
+---
+<Site by={m.author} title={m.title} summary={m.summary} markdown={m.markdown} article>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld).replaceAll('<','\\u003c')} />
+  <div class="reading-progress"></div>
+  <div class:list={['reader',{'with-toc':contents.length >= 3}]}>
+    <article>
+      <header class="post-head">
+        <h1 data-pagefind-meta="title">{m.title}</h1>
+        <div class="byline">
+          <time datetime={m.date} title={m.updated !== m.date ? '更新于 ' + m.updated : undefined}>{m.date.replaceAll('-', '.')}</time>
+          <span>{wordCount.toLocaleString('zh-CN')} 字</span>
+          <span>预计阅读 {minutes} 分钟</span>
+        </div>
+      </header>
+      {contents.length >= 3 && <details class="mobile-toc">
+        <summary>文章目录 <Icon name="down" size={15}/></summary>
+        {contents.map(h => <a href={'#'+h.slug}>{h.text}</a>)}
+      </details>}
+      <div class="prose" data-pagefind-body><Content/></div>
+      <div class="meta-end">
+        <div class="labels">{m.tags.map(t => <a href={term('tags',t)}>#{t}</a>)}</div>
+        {m.wechat && <a class="wechat" href={m.wechat} rel="noreferrer" target="_blank">在微信阅读 <Icon name="external" size={14}/></a>}
+      </div>
+      <Follow/>
+      <nav class="siblings" aria-label="相邻文章">
+        {older && <a href={pathOf(older)}><small>← 较早一篇</small>{older.data.title}</a>}
+        {newer ? <a href={pathOf(newer)}><small>较新一篇 →</small>{newer.data.title}</a> :
+          <a href={annual ? '/series/years/' : '/post/'}><small>更多文章 →</small>{annual ? '全部年终回顾' : '全部文章'}</a>}
+      </nav>
+    </article>
+    {contents.length >= 3 && <aside class="toc" aria-label="文章目录">
+      <strong>文章目录</strong>
+      <nav>{contents.map(h => <a href={'#'+h.slug}>{h.text}</a>)}</nav>
+    </aside>}
+  </div>
+  <dialog id="lightbox" aria-label="放大图片"><button aria-label="关闭图片"><Icon name="close" size={24}/></button><img alt="" /></dialog>
+  <script>
+    import '../../../scripts/reader';
+  </script>
+</Site>

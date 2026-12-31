@@ -1,0 +1,15 @@
+---
+import { name } from '../site.mjs';
+const signed = name.startsWith('Joris ');
+---
+<a href="/" class="brand" aria-label={name}>
+  {signed && (
+    <svg aria-hidden="true" viewBox="0 0 134 66" width="90" height="45" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="2.6" d="M26 15C36 8 58 1 56 6 52 18 26 58 9 61 1 62 3 54 11 48 24 38 45 29 63 24"/>
+      <path stroke-width="2.6" d="M63 23C55 24 48 35 53 36 59 38 70 20 64 22 61 23 63 28 73 23L80 19 70 32C78 24 83 21 86 22S89 26 94 22L101 18C83 37 101 29 115 17 119 14 123 14 123 16 123 19 111 17 116 22 125 30 109 32 106 28"/>
+      <path stroke-width="4.2" d="m106 8 .6-.6"/>
+      <path stroke-width="2.1" d="M42 46C71 38 111 31 130 33"/>
+    </svg>
+  )}
+  <span>{signed ? name.slice('Joris '.length) : name}</span>
+</a>

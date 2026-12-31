@@ -1,0 +1,21 @@
+---
+import Site from '../../layouts/Site.astro';
+import { published, series, pathOf } from '../../lib/posts';
+export async function getStaticPaths() {
+  return series(await published()).map(g => ({params: {name:g.id},props:{g}}));
+}
+const {g} = Astro.props;
+---
+<Site title={g.title} summary={g.text}>
+  <div class="narrow">
+    <header class="page-title">
+      <a href="/series/">← 专题阅读</a>
+      <h1>{g.title}</h1><p>{g.text}</p>
+    </header>
+    {g.items.map(p => <article class="story">
+      <div class="info"><time datetime={p.data.date}>{p.data.date}</time></div>
+      <h3><a href={pathOf(p)}>{p.data.title}</a></h3>
+      <p>{p.data.summary}</p>
+    </article>)}
+  </div>
+</Site>

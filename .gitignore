@@ -1,6 +1,8 @@
-/blog_source/themes
-/blog_source/public
-/blog_source/config.old.toml
-
-# OS X temporary files
+node_modules/
+.astro/
+dist/
+.env
+.env.*
+!.env.example
 .DS_Store
+*.log

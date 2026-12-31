@@ -1,0 +1,83 @@
+---
+import Icon from './Icon.astro';
+import { absolute } from '../lib/posts';
+interface Props { feed?: { label: string; path: string } }
+const { feed } = Astro.props;
+const feeds = [...(feed ? [feed] : []), {label:'全部文章', path:'/index.xml'}];
+---
+<dialog id="subscribe" aria-labelledby="subscribe-title">
+  <header>
+    <h2 id="subscribe-title">RSS 订阅</h2>
+    <form method="dialog"><button aria-label="关闭订阅窗口"><Icon name="close" size={21}/></button></form>
+  </header>
+  <p>复制订阅地址，添加到你的 RSS 阅读器。</p>
+  {feeds.map(({ label, path }) => (
+    <section>
+      <div>
+        <h3>{label}</h3>
+        <button type="button" data-url={absolute(path)}>
+          <Icon name="copy" size={15}/><span aria-live="polite">复制地址</span>
+        </button>
+      </div>
+      <a href={path} type="application/rss+xml">{decodeURI(absolute(path))}</a>
+    </section>
+  ))}
+  <a href="/about/#wechat" class="wechat">关注微信公众号 <Icon name="arrow" size={16}/></a>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#subscribe')!;
+  if (dialog.showModal) {
+    document.querySelectorAll<HTMLAnchorElement>('[data-rss]').forEach(link => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const dropdown = link.closest('details');
+        if (dropdown) {
+          dropdown.open = false;
+          dropdown.querySelector('summary')?.focus();
+        }
+        dialog.showModal();
+      });
+    });
+  }
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) {
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    }
+  });
+  dialog.querySelectorAll<HTMLButtonElement>('button[data-url]').forEach(button => {
+    const status = button.querySelector('span')!;
+    let timer: number;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.url!);
+        status.textContent = '已复制';
+      } catch {
+        const address = button.closest('section')!.querySelector('a')!;
+        window.getSelection()?.selectAllChildren(address);
+        status.textContent = '请手动复制';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => status.textContent = '复制地址', 2300);
+    });
+  });
+</script>
+<style>
+  #subscribe {max-width:min(92vw,490px);padding:24px 28px}
+  header,section div,button,.wechat {display:flex;align-items:center;gap:6px}
+  header,section div {justify-content:space-between}
+  h2 {font:700 25px/1.5 var(--serif)}
+  header button {padding:8px;margin-right:-8px}
+  p {margin:8px 0 20px;font-size:15px;color:var(--soft)}
+  section {border-top:1px solid var(--line);padding:14px 0 18px}
+  h3 {font-weight:600;overflow-wrap:anywhere}
+  section button,.wechat {color:var(--accent);font-size:14px;flex:none}
+  section button {padding:6px 0}
+  section a {display:block;font:14px/1.65 var(--mono);overflow-wrap:anywhere;user-select:all;color:var(--soft)}
+  a:hover {text-decoration:underline;text-underline-offset:3px}
+  .wechat {width:fit-content}
+  @media(max-width:480px) {#subscribe {padding:18px 20px} section a {font-size:13px}}
+</style>

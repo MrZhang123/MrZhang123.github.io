@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import { name } from '../site.mjs';
+---
+<section class="follow" aria-labelledby="follow-title">
+  <h2 id="follow-title">订阅 {name}</h2>
+  <div>
+    <a href="/about/#wechat">微信公众号 <Icon name="external" size={14}/></a>
+    <a href="/index.xml" type="application/rss+xml" data-rss><Icon name="rss" size={16}/> RSS 订阅</a>
+  </div>
+</section>
+
+<style>
+  .follow {display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:26px;margin-top:38px}
+  .follow h2 {font:600 18px/1.5 var(--serif);letter-spacing:.02em}
+  .follow div,.follow a {display:flex;align-items:center}
+  .follow div {gap:24px;color:var(--accent);font-size:14px}
+  .follow a {gap:5px}
+  .follow a:hover {text-decoration:underline;text-underline-offset:4px}
+  :global(article) .follow {margin:0;border-bottom:1px solid var(--rule);padding-block:24px}
+  :global(article) .follow h2 {font-size:19px}
+  @media(max-width:760px) {
+    .follow {flex-direction:column;align-items:flex-start;gap:14px;margin-top:30px;padding-top:19px}
+    :global(article) .follow {gap:12px;padding-block:20px}
+    :global(article) .follow h2 {font-size:18px}
+  }
+</style>

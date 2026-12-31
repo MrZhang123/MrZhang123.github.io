@@ -1,0 +1,100 @@
+/* Long-form reading, shared by posts and the about page. */
+.reader {max-width:632px;margin:43px auto 0}
+.reader article {min-width:0}
+.post-head {margin-bottom:31px}
+.post-head h1 {font:600 36px/1.5 var(--serif);margin-bottom:13px;letter-spacing:.018em;text-wrap:pretty;overflow-wrap:anywhere}
+.byline {display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;font-size:14px;line-height:1.65;color:var(--muted);font-variant-numeric:tabular-nums}
+.byline span {display:flex;align-items:center;gap:13px;white-space:nowrap}
+.byline span::before {content:"";width:3px;height:3px;background:currentColor;opacity:.7;border-radius:50%}
+.article-tools {margin-top:17px}
+.article-tools a,.article-tools button {padding-block:3px}
+.reading-progress {position:fixed;z-index:5;top:0;left:0;width:100%;height:3px;transform-origin:left;transform:scaleX(0);background:var(--accent)}
+.toc {display:none}
+.toc strong {font-size:15px;font-weight:500;letter-spacing:.04em;color:var(--muted)}
+.toc nav {max-height:calc(100svh - 130px);position:relative;overflow:auto;margin:18px 0 25px;border-left:1px solid var(--line);scrollbar-width:thin}
+.toc a,.mobile-toc a {display:block;color:var(--muted);overflow-wrap:anywhere}
+.toc a {padding-left:13px;border-left:2px solid transparent}
+.toc a+a {margin-top:15px}
+.toc a[aria-current] {border-color:var(--accent);color:var(--accent);font-weight:500}
+.toc a:hover,.mobile-toc a:hover {color:var(--accent)}
+.toc a:focus-visible {outline-offset:-2px}
+.mobile-toc {font-size:14px;padding:10px 0;border-block:1px solid var(--line);margin-bottom:20px}
+.mobile-toc summary {display:flex;align-items:center;justify-content:space-between;color:var(--accent);list-style:none}
+.mobile-toc summary::-webkit-details-marker {display:none}
+.mobile-toc[open] svg {transform:rotate(180deg)}
+.mobile-toc a {padding:8px 0}
+.mobile-toc a:first-of-type {margin-top:10px}
+.prose {font-size:17px;line-height:1.96;color:var(--ink);overflow-wrap:anywhere}
+.prose :where(h1,h2,h3,h4,h5,h6) {font:700 22px/1.55 var(--serif);margin:1.75em 0 .7em;scroll-margin-top:12px}
+.prose :where(h1,h2) {font-size:1.58em}
+.prose :where(h4,h5,h6) {font-weight:600;font-size:1.09em;line-height:1.65;font-family:inherit}
+.prose p,.prose blockquote,.prose table,.prose pre,.prose>ul,.prose>ol,.prose hr {margin:1.22em 0}
+.prose p {margin:19px 0;text-wrap:pretty}
+.prose>:first-child {margin-top:0}
+.prose>p:first-child:has(>img:only-child) {margin-bottom:25px}
+.prose :is(strong,b) {font-weight:600}
+.prose blockquote {border-left:3px solid var(--accent);padding:.45em 1.15em;color:var(--soft);background:var(--surface);font-size:.97em}
+.prose blockquote>:first-child {margin-top:0}
+.prose blockquote>:last-child {margin-bottom:0}
+.prose a {color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.prose a:hover {text-decoration-thickness:2px}
+.prose hr {border-color:var(--line)}
+.prose ol {list-style:decimal}
+.prose ul {list-style:disc}
+.prose :where(ol,ul) {padding-left:1.55em}
+.prose li {margin:.35em 0}
+.prose li::marker {color:var(--muted)}
+.prose img {display:block;margin:0 auto;max-width:100%;height:auto;border-radius:3px}
+.prose img[role=button] {cursor:zoom-in}
+.prose iframe,.prose video {width:100%;max-width:100%;aspect-ratio:16/9;height:auto;margin:1.4em auto}
+.prose table {display:block;max-width:100%;overflow:auto;border-collapse:collapse;font-size:15px;line-height:1.7}
+.prose th {background:var(--surface);text-align:left}
+.prose td,.prose th {min-width:6em;padding:.6em .9em;border:1px solid var(--line)}
+.prose code {font: .89em/1.7 var(--mono)}
+.prose :not(pre)>code {background:var(--surface);padding:.12em .32em;border-radius:4px}
+.prose pre {padding:18px 22px;border:1px solid var(--line);overflow:auto;border-radius:6px;tab-size:2;line-height:1.6;overflow-wrap:normal}
+[data-theme=dark] .astro-code,[data-theme=dark] .astro-code span {color:var(--shiki-dark)!important;background-color:var(--shiki-dark-bg)!important}
+.prose .katex {font-size:1.04em}
+.prose .katex-display,.prose .katex {max-width:100%;overflow-x:auto;overflow-y:hidden}
+.prose .katex {display:inline-block;vertical-align:middle;padding-block:3px}
+.meta-end {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:38px 0 22px;font-size:14px;color:var(--accent)}
+.meta-end .labels {gap:8px 14px;overflow-wrap:anywhere}
+.meta-end .wechat {display:flex;align-items:center;gap:5px;white-space:nowrap}
+.meta-end a:hover {text-decoration:underline;text-underline-offset:4px}
+.siblings {padding:24px 0;display:flex;justify-content:space-between;gap:22px}
+.siblings a {max-width:49%;font:600 17px/1.7 var(--serif);overflow-wrap:anywhere;text-wrap:balance}
+.siblings a:last-child {margin-left:auto;text-align:right}
+.siblings small {display:block;font:400 13px/1.5 "PingFang SC",sans-serif;color:var(--muted);margin-bottom:5px}
+#lightbox {background:transparent;width:95vw;max-width:none;max-height:95svh;cursor:zoom-out}
+#lightbox[open] {display:grid;place-items:center}
+#lightbox::backdrop {background:rgba(10,11,11,.88)}
+#lightbox button {top:20px;right:20px;position:fixed;color:white;background:#0009;padding:10px;border-radius:50%}
+#lightbox img {width:auto;max-height:90svh;object-fit:contain}
+@media(min-width:960px){
+  .reader.with-toc {max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:48px}
+  .toc {display:block;align-self:start;position:sticky;top:54px;margin-top:8px;font-size:14px;line-height:1.6}
+  .mobile-toc {display:none}
+}
+@media(max-width:760px){
+  .reader {margin-top:31px}
+  .post-head {margin-bottom:20px}
+  .post-head h1 {font-size:28px;line-height:1.45;letter-spacing:.01em;margin-bottom:10px}
+  .byline {font-size:13px;column-gap:10px}
+  .byline span {gap:10px}
+  .prose {font-size:16px;line-height:1.92}
+  .prose p {margin:15px 0}
+  .prose>p:first-child:has(>img:only-child) {margin-bottom:19px}
+  .prose pre {padding:14px}
+  .prose blockquote {padding:.55em .9em}
+  .prose :where(h1,h2) {font-size:1.45em}
+  .prose h3 {font-size:1.23em}
+  .meta-end {gap:8px;font-size:13px;margin:25px 0 18px}
+  .meta-end .labels {gap:8px 10px}
+  .siblings a {max-width:53%;font-size:15px}
+  .article-tools {column-gap:15px}
+}
+@media(max-width:360px){
+  .post-head h1 {font-size:clamp(24px,7.8vw,28px)}
+  .byline {column-gap:6px}
+  .byline span {gap:6px}
+}

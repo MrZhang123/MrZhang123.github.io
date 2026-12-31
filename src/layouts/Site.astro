@@ -1,0 +1,130 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Subscribe from '../components/Subscribe.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Search from '../components/Search.astro';
+import { name, description, author } from '../site.mjs';
+import { absolute } from '../lib/posts';
+interface Props { title?:string; summary?:string; markdown?:string; canonical?:string; article?:boolean; by?:string; feed?:{label:string;path:string}; }
+const {title, summary=description, markdown, canonical=absolute(Astro.url.pathname), article=false, by=author, feed} = Astro.props;
+const fullTitle = title ? title+' · '+name : name;
+const home = Astro.url.pathname === '/';
+const inArchive = ['/post/', '/categories/', '/tags/'].some(path => Astro.url.pathname.startsWith(path));
+const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categories/'], ['按标签浏览', '/tags/']];
+---
+<!doctype html>
+<html lang="zh-CN" class:list={{ home, post: article }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={summary} />
+    <meta name="author" content={by} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={name} href="/index.xml" />
+    {feed && <link rel="alternate" type="application/rss+xml" title={feed.label+' · '+name} href={feed.path} />}
+    <link rel="alternate" type="application/json" href="/index.json" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    <meta property="og:title" content={title || name} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute('/jiangnan-day.webp')} />
+    <slot name="head" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="wrap mast">
+      <Wordmark/>
+      <nav id="nav" aria-label="主导航">
+        <a href="/" aria-current={home ? 'page' : undefined}>首页</a>
+        <details class="dropdown" name="navigation">
+          <summary aria-current={inArchive ? 'true' : undefined}>归档 <Icon name="down" size={13}/></summary>
+          <div class="dropdown-links">
+            {archiveLinks.map(([label,url]) => <a href={url}>{label}</a>)}
+          </div>
+        </details>
+        <a href="/series/" aria-current={Astro.url.pathname.startsWith('/series/') ? 'page' : undefined}>专题</a>
+        <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>关于</a>
+      </nav>
+      <div class="actions">
+        <details class="dropdown subscribe-menu" name="navigation">
+          <summary><Icon name="rss" size={17}/>订阅</summary>
+          <div class="dropdown-links">
+            <a href="/about/#wechat">微信公众号</a>
+            <a href="/index.xml" type="application/rss+xml" data-rss>RSS 订阅</a>
+          </div>
+        </details>
+        <button type="button" id="search-open" aria-label="搜索文章" title="搜索文章 (⌘ K)"><Icon name="search" size={21}/></button>
+        <button type="button" id="theme" aria-label="切换深浅色" title="切换深浅色"><Icon name="moon" size={20}/><Icon name="sun" size={21}/></button>
+        <button type="button" id="menu" aria-controls="nav" aria-label="导航菜单" aria-expanded="false"><Icon name="menu" size={21}/></button>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot/></main>
+    <footer class="wrap bottom">
+      <span>© 2016–{new Date().getFullYear()} {author}</span>
+      <nav aria-label="更多链接">
+        <a href="/tags/">标签</a>
+        <a href="/categories/">分类</a>
+        <a href="/llms.txt">AI 索引</a>
+        {!home && !article && <>
+          <a href="/index.xml" type="application/rss+xml">RSS 订阅</a>
+          <a href="/about/#wechat">微信公众号</a>
+        </>}
+        <a href="https://github.com/MrZhang123">GitHub ↗</a>
+      </nav>
+    </footer>
+    <Search/>
+    <Subscribe feed={feed}/>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+      const nav = document.querySelector('#nav')!;
+      const dropdowns = document.querySelectorAll<HTMLDetailsElement>('.mast .dropdown');
+      function closeOutside(event: Event) {
+        const target = event.target as Node;
+        for (const dropdown of dropdowns) {
+          if (!dropdown.contains(target)) dropdown.open = false;
+        }
+        if (!nav.contains(target) && !menu.contains(target)) {
+          nav.classList.remove('open');
+          menu.setAttribute('aria-expanded', 'false');
+        }
+      }
+      document.addEventListener('click', closeOutside);
+      document.addEventListener('focusin', closeOutside);
+      menu.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        menu.setAttribute('aria-expanded', String(open));
+        if (open) nav.querySelector('a')?.focus();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        const open = document.querySelector<HTMLDetailsElement>('.mast .dropdown[open]');
+        if (open) {
+          open.open = false;
+          open.querySelector('summary')?.focus();
+        } else if (nav.classList.contains('open')) {
+          nav.classList.remove('open');
+          menu.setAttribute('aria-expanded', 'false');
+          menu.focus();
+        }
+      });
+      document.querySelector('#theme')?.addEventListener('click', () => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', html.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>
