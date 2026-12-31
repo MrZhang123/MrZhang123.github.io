@@ -15,7 +15,7 @@ const selections = readingGroups(posts.slice(latest.length));
 // 早期有跨年发布的总结，回顾年份取自文章目录。
 const years = (groups.find(group => group.id === 'years')?.items ?? [])
   .map(post => ({ year: post.id.slice(0, 4), post }))
-  .sort((a, b) => a.year.localeCompare(b.year));
+  .sort((a, b) => b.year.localeCompare(a.year));
 ---
 <Site>
   <h1 class="sr-only">{name}</h1>

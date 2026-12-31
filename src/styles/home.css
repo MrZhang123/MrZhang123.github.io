@@ -88,8 +88,8 @@
   content:"";display:block;width:7px;height:7px;border-radius:50%;
   margin:0 auto 7px;background:var(--year-dot);box-shadow:0 0 0 4px var(--paper);
 }
-.timeline a:last-child {color:var(--accent);font-weight:600}
-.timeline a:last-child::before,.timeline a:is(:hover,:focus-visible)::before {
+.timeline a:first-child {color:var(--accent);font-weight:600}
+.timeline a:first-child::before,.timeline a:is(:hover,:focus-visible)::before {
   background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,var(--paper));
 }
 
