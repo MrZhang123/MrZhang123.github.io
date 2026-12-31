@@ -1,0 +1,37 @@
+---
+const scenes = [
+  { id: 'spring', season: '春', place: '北海公园白塔', author: '丘处机',
+    lines: ['岛外茫茫春水阔', '松间猎猎暖风回'] },
+  { id: 'summer', season: '夏', place: '颐和园谐趣园', author: '弘历',
+    lines: ['偶来正值荷花开', '雨后风前散清馥'] },
+  { id: 'autumn', season: '秋', place: '居庸关长城', author: '吴当',
+    lines: ['北望居庸天咫尺', '白云红树倚高秋'] },
+  { id: 'winter', season: '冬', place: '故宫角楼', author: '何景明',
+    lines: ['玉楼高对蓬莱雪', '谁道宫中夜不寒'] },
+];
+---
+<div class="panorama">
+  {scenes.map(({ id, season, place, author, lines }) => (
+    <figure class={id} title={place + ' · ' + author}>
+      <div class="landscape" role="img" aria-label={place}
+        style={{ '--day': 'url(/beijing/' + id + '-day.webp)', '--night': 'url(/beijing/' + id + '-night.webp)' }}></div>
+      <figcaption>
+        <span class="season-character">
+          {season}
+          <svg class="seal" viewBox="0 0 22 24" aria-hidden="true">
+            <path fill="currentColor" d="M2 1L20 .6Q21 1 21.3 3L21 22L19.5 23.1L2.5 23.5L.8 22L.6 3Z"/>
+            <g fill="none" stroke="var(--paper)" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke-width=".9" d="M2.6 3L19.3 2.5L19 21L2.8 21.4Z"/>
+              <path stroke-width="1.6" d="M11 4.6V6.1M5 6.4L17 6.1M6.6 8.7L15.7 8.5L15.6 12.6L6.6 12.8ZM11.2 13V19H9.3M7.6 15L5 18M14.6 15L17 18"/>
+            </g>
+          </svg>
+        </span>
+        <span class="season-verse">
+          <span>{lines[0]}<span class="sr-only">，</span></span>
+          <span>{lines[1]}<span class="sr-only">。</span></span>
+        </span>
+        <span class="sr-only">{author}</span>
+      </figcaption>
+    </figure>
+  ))}
+</div>
