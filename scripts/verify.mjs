@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { imageMetadata } from 'astro/assets/utils';
 import { XMLValidator } from 'fast-xml-parser';
 import { parse } from 'parse5';
-import { origin } from '../src/site.mjs';
+import { origin, author, name, twitter, paper, defaultShareImage } from '../src/site.mjs';
 
 const read = path => readFileSync(join('dist',path),'utf8');
 const files = new Set(readdirSync('dist',{ recursive:true })
@@ -20,8 +21,10 @@ assert.deepEqual(routes, urls, '站点地图和文章索引不一致');
 const pagefind = JSON.parse(read('pagefind/pagefind-entry.json'));
 assert.equal(Object.values(pagefind.languages).reduce((n, entry) => n + entry.page_count, 0), posts.length, '搜索索引有遗漏');
 
+const postByPage = new Map();
 for (const post of posts) {
   const dir = decodeURIComponent(new URL(post.url).pathname).slice(1);
+  postByPage.set(dir+'index.html', post);
   const md = read(dir+'index.md');
   const page = read(dir+'index.html');
   assert.equal(post.markdown,post.url+'index.md');
@@ -29,11 +32,62 @@ for (const post of posts) {
   assert(md.startsWith('# '+post.title+'\n') && md.includes('[原文]('+post.url+')'),post.url);
   assert(page.includes('href="'+post.markdown+'"') && page.includes('rel="canonical" href="'+post.url+'"'), post.url);
   assert(!/mp\.weixin\.qq\.com\/cgi-bin\/|file:\/\/\/Users\/|!\[\[|{{[<%]\s*(?:figure|admonition)/.test(md), '发现本地嵌入或后台链接 '+dir);
-  const ld = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '{}');
-  const fields = { '@type':'BlogPosting', headline:post.title, url:post.url, description:post.summary, datePublished:post.date, dateModified:post.updated, keywords:post.tags, articleSection:post.categories, sameAs:post.wechat };
-  for (const key in fields) assert.deepEqual(ld[key], fields[key], dir+' '+key);
-  assert.equal(ld.author.name,post.author);
   if (post.wechat) assert(md.includes(post.wechat) && page.includes(post.wechat),dir);
+}
+
+// 分享卡片须直接出现在 HTML 中，爬虫无需执行脚本。
+const sizes = new Map();
+async function verifyHead(doc, file) {
+  const head = doc.childNodes.find(n => n.tagName === 'html').childNodes.find(n => n.tagName === 'head');
+  const metas = head.childNodes.filter(n => n.tagName === 'meta')
+    .map(n => Object.fromEntries(n.attrs.map(a => [a.name, a.value])));
+  if (metas.some(m => m['http-equiv'] === 'refresh')) return; // 旧网址跳转页
+  const get = (key, media) => {
+    const attr = /^(og|article):/.test(key) ? 'property' : 'name';
+    const matches = metas.filter(m => m[attr] === key && m.media === media);
+    assert.equal(matches.length, 1, file+' '+key);
+    assert(matches[0].content?.trim(), file+' '+key);
+    return matches[0].content;
+  };
+  const post = postByPage.get(file);
+  const expected = {
+    author, 'og:site_name': name, 'og:locale': 'zh_CN', 'og:type': post ? 'article' : 'website',
+    'twitter:card': 'summary_large_image', 'twitter:site': twitter, 'twitter:creator': twitter,
+    'og:description': get('description'),
+  };
+  for (const [key, value] of Object.entries(expected)) assert.equal(get(key), value, file+' '+key);
+  for (const [mode, color] of Object.entries(paper)) assert.equal(get('theme-color', '(prefers-color-scheme: '+mode+')'), color, file);
+  for (const key of ['title','description','image','image:alt']) assert.equal(get('twitter:'+key), get('og:'+key), file);
+  const image = new URL(get('og:image'));
+  assert(['http:', 'https:'].includes(image.protocol), file);
+  if (!post) assert.equal(image.href, defaultShareImage.url, file);
+  if (image.origin === origin) {
+    const path = decodeURIComponent(image.pathname).slice(1).normalize('NFC');
+    assert(files.has(path), file+' → '+path);
+    if (!sizes.has(path)) sizes.set(path, await imageMetadata(readFileSync(join('dist', path)), path));
+    const {width, height, format} = sizes.get(path);
+    assert.equal(get('og:image:width'), String(width), file);
+    assert.equal(get('og:image:height'), String(height), file);
+    if (file === 'index.html') {
+      assert.deepEqual([width, height], [1200, 630]);
+      assert(['png','jpg','jpeg'].includes(format));
+    }
+  }
+  if (!post && file !== 'index.html') return;
+  const script = head.childNodes.find(n => n.tagName === 'script' && n.attrs.some(a => a.name === 'type' && a.value === 'application/ld+json'));
+  const ld = JSON.parse(script?.childNodes[0]?.value ?? '{}');
+  assert.equal(ld.author?.name, author, file);
+  assert.equal(ld.image, image.href, file);
+  if (!post) return;
+  assert.equal(get('og:url'), post.url, file);
+  assert.equal(get('og:title'), post.title, file);
+  assert.equal(get('og:description'), post.summary, file);
+  assert.equal(get('article:author'), author, file);
+  assert.equal(get('article:published_time'), post.date+'T00:00:00+08:00', file);
+  assert.equal(get('article:modified_time'), post.updated+'T00:00:00+08:00', file);
+  assert.deepEqual(metas.filter(m => m.property === 'article:tag').map(m => m.content), post.tags, file);
+  const fields = { '@type':'BlogPosting', headline:post.title, url:post.url, description:post.summary, datePublished:post.date, dateModified:post.updated, keywords:post.tags, articleSection:post.categories, sameAs:post.wechat };
+  for (const key in fields) assert.deepEqual(ld[key], fields[key], file+' '+key);
 }
 
 // 按 Linux 区分大小写，检查所有静态页面的站内链接、脚本和图片。
@@ -58,10 +112,14 @@ function visit(node,file,ids) {
   for (const child of node.childNodes ?? []) visit(child,file,ids);
 }
 for (const file of files) {
-  if(file.endsWith('.html')) visit(parse(read(file)),file,new Set());
+  if(file.endsWith('.html')) {
+    const doc = parse(read(file));
+    await verifyHead(doc, file);
+    visit(doc,file,new Set());
+  }
   if(file.endsWith('.xml')) assert.deepEqual(XMLValidator.validate(read(file)), true, file);
   if(file.startsWith('post/') && file.endsWith('/index.md')) {
     assert(urls.has(origin+'/'+file.slice(0,-8)), '发现不在索引中的文章 '+file);
   }
 }
-console.log(`通过检查。${posts.length} 篇文章，${links} 处站内引用，Markdown、结构化数据、RSS、站点地图和搜索索引一致。`);
+console.log(`通过检查。${posts.length} 篇文章，${links} 处站内引用，${sizes.size} 张站内分享图，Markdown、分享卡片、结构化数据、RSS、站点地图和搜索索引一致。`);

@@ -1,4 +1,4 @@
-import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
+import type { DefaultTreeAdapterTypes } from 'parse5';
 
 const ignored = new Set(['pre', 'script', 'style', 'svg', 'math', 'iframe', 'video', 'audio', 'img']);
 const unitsPerMinute = 350;
@@ -13,8 +13,8 @@ function proseText(node: DefaultTreeAdapterTypes.Node): string {
   return 'childNodes' in node ? node.childNodes.map(proseText).join(' ') : '';
 }
 
-export function readingStats(html: string) {
-  const text = proseText(parseFragment(html));
+export function readingStats(body: DefaultTreeAdapterTypes.DocumentFragment) {
+  const text = proseText(body);
   const han = text.match(/\p{Script=Han}/gu)?.length ?? 0;
   const words = text.replace(/\p{Script=Han}/gu, ' ').match(/[\p{L}\p{N}]+(?:[.’'-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
   const wordCount = han + words;

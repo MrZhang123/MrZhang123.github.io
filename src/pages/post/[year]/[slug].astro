@@ -1,5 +1,6 @@
 ---
 import {render} from 'astro:content';
+import {parseFragment} from 'parse5';
 import 'katex/dist/katex.min.css';
 import '../../../styles/prose.css';
 import Site from '../../../layouts/Site.astro';
@@ -7,6 +8,8 @@ import Follow from '../../../components/Follow.astro';
 import Icon from '../../../components/Icon.astro';
 import {published,metadata,pathOf,term} from '../../../lib/posts';
 import { readingStats } from '../../../lib/reading';
+import { articleImage } from '../../../lib/share';
+import { author } from '../../../site.mjs';
 
 export async function getStaticPaths() {
   const posts = await published();
@@ -19,7 +22,9 @@ const {post,older,newer}=Astro.props;
 const m=metadata(post);
 const { Content, headings } = await render(post);
 if (!post.rendered) throw new Error('无法读取文章正文 ' + post.id);
-const { wordCount, minutes } = readingStats(post.rendered.html);
+const body = parseFragment(post.rendered.html);
+const { wordCount, minutes } = readingStats(body);
+const image = await articleImage(post, body);
 // 部分早期文章以三级标题作为主章节。
 const depth = headings.some(h => h.depth === 2) ? 2 : 3;
 const contents = headings.filter(h => h.depth === depth);
@@ -28,10 +33,10 @@ const ld = {
   '@context':'https://schema.org', '@type':'BlogPosting', url:m.url, mainEntityOfPage:m.url,
   headline:m.title, description:m.summary, datePublished:m.date, dateModified:m.updated,
   wordCount, timeRequired:'PT'+minutes+'M',
-  author:{'@type':'Person',name:m.author}, inLanguage:'zh-CN', keywords:m.tags, articleSection:m.categories, sameAs:m.wechat,
+  author:{'@type':'Person',name:author}, image:image.url, inLanguage:'zh-CN', keywords:m.tags, articleSection:m.categories, sameAs:m.wechat,
 };
 ---
-<Site by={m.author} title={m.title} summary={m.summary} markdown={m.markdown} article>
+<Site article={m} image={image}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld).replaceAll('<','\\u003c')} />
   <div class="reading-progress"></div>
   <div class:list={['reader',{'with-toc':contents.length >= 3}]}>

@@ -4,12 +4,30 @@ import Icon from '../components/Icon.astro';
 import Subscribe from '../components/Subscribe.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Search from '../components/Search.astro';
-import { name, description, author } from '../site.mjs';
-import { absolute } from '../lib/posts';
-interface Props { title?:string; summary?:string; markdown?:string; canonical?:string; article?:boolean; by?:string; feed?:{label:string;path:string}; }
-const {title, summary=description, markdown, canonical=absolute(Astro.url.pathname), article=false, by=author, feed} = Astro.props;
+import { name, description, author, twitter, paper, defaultShareImage } from '../site.mjs';
+import { absolute, type metadata } from '../lib/posts';
+import type { ShareImage } from '../lib/share';
+interface Props {
+  title?: string;
+  summary?: string;
+  markdown?: string;
+  canonical?: string;
+  article?: ReturnType<typeof metadata>;
+  image?: ShareImage;
+  feed?: {label:string;path:string};
+}
+const {
+  article, title = article?.title, summary = article?.summary ?? description,
+  markdown = article?.markdown, canonical = absolute(Astro.url.pathname),
+  image = defaultShareImage, feed,
+} = Astro.props;
+const shareTitle = title || name;
 const fullTitle = title ? title+' · '+name : name;
 const home = Astro.url.pathname === '/';
+const website = {
+  '@context': 'https://schema.org', '@type': 'WebSite', name, url: canonical,
+  description, inLanguage: 'zh-CN', image: image.url, author: { '@type': 'Person', name: author },
+};
 const inArchive = ['/post/', '/categories/', '/tags/'].some(path => Astro.url.pathname.startsWith(path));
 const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categories/'], ['按标签浏览', '/tags/']];
 ---
@@ -18,9 +36,11 @@ const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categori
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={paper.light} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={paper.dark} />
     <title>{fullTitle}</title>
     <meta name="description" content={summary} />
-    <meta name="author" content={by} />
+    <meta name="author" content={author} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -30,11 +50,32 @@ const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categori
     {feed && <link rel="alternate" type="application/rss+xml" title={feed.label+' · '+name} href={feed.path} />}
     <link rel="alternate" type="application/json" href="/index.json" />
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
-    <meta property="og:title" content={title || name} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:description" content={summary} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={absolute('/beijing/autumn-day.webp')} />
+    <meta property="og:image" content={image.url} />
+    <meta property="og:image:alt" content={image.alt} />
+    {image.width && image.height && <>
+      <meta property="og:image:width" content={String(image.width)} />
+      <meta property="og:image:height" content={String(image.height)} />
+    </>}
+    {article && <>
+      <meta property="article:published_time" content={article.date + 'T00:00:00+08:00'} />
+      <meta property="article:modified_time" content={article.updated + 'T00:00:00+08:00'} />
+      <meta property="article:author" content={author} />
+      {article.tags.map(tag => <meta property="article:tag" content={tag} />)}
+    </>}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={twitter} />
+    <meta name="twitter:creator" content={twitter} />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={summary} />
+    <meta name="twitter:image" content={image.url} />
+    <meta name="twitter:image:alt" content={image.alt} />
+    {home && <script type="application/ld+json" set:html={JSON.stringify(website).replaceAll('<','\\u003c')} />}
     <slot name="head" />
     <script is:inline>
       try {

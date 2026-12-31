@@ -21,6 +21,8 @@ const posts = defineCollection({
     date: z.iso.date(),
     updated: z.iso.date().optional(),
     summary: z.string().min(1),
+    cover: z.string().trim().min(1).optional(),
+    coverAlt: z.string().trim().min(1).optional(),
     tags: labels,
     categories: labels,
     wechat: z.string().regex(/^https:\/\/mp\.weixin\.qq\.com\/s\/[\w-]+$/).optional(),
