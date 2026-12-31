@@ -61,7 +61,7 @@
 .meta-end .wechat {display:flex;align-items:center;gap:5px;white-space:nowrap}
 .meta-end a:hover {text-decoration:underline;text-underline-offset:4px}
 .siblings {padding:24px 0;display:flex;justify-content:space-between;gap:22px}
-.siblings a {max-width:49%;font:600 17px/1.7 var(--serif);overflow-wrap:anywhere;text-wrap:balance}
+.siblings a {min-width:0;max-width:49%;font:600 17px/1.7 var(--serif)}
 .siblings a:last-child {margin-left:auto;text-align:right}
 .siblings small {display:block;font:400 13px/1.5 "PingFang SC",sans-serif;color:var(--muted);margin-bottom:5px}
 #lightbox {background:transparent;width:95vw;max-width:none;max-height:95svh;cursor:zoom-out}

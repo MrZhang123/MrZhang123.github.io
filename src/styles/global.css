@@ -115,7 +115,6 @@ html:has(dialog[open]) {overflow:hidden}
 #matches a+a {border-top:1px solid var(--line)}
 #matches time {font:12px var(--mono);color:var(--muted);flex:none}
 .list .translated {margin-left:-.5em}
-.list a span {overflow-wrap:anywhere;text-wrap:pretty}
 @media(max-width:760px) {
   .mast {display:grid;grid-template-columns:1fr auto;grid-template-rows:60px auto;min-height:60px}
   .brand {font-size:18px;gap:7px;letter-spacing:.04em}
@@ -135,11 +134,7 @@ html:has(dialog[open]) {overflow:hidden}
   .page-title {padding:38px 0 22px}
   .series-row {gap:12px;padding:22px 0}
   .list a {padding:14px 0;gap:12px}
-  #matches a {display:block}
-  #matches time {display:block;margin-top:5px}
-}
-@media(max-width:480px) {
-  .list a span {text-wrap:balance}
+  #matches a {gap:9px}
 }
 @media(max-width:380px) {
   .bottom nav:has(.subscribe-link) {display:grid;grid-template-columns:repeat(3,auto);width:100%}

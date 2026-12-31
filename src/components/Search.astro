@@ -60,11 +60,14 @@ import Icon from './Icon.astro';
         results.textContent = hits.size ? '' : '没有匹配的文章，请换个关键词。';
         for (const [url, post] of hits) {
           const a = document.createElement('a');
+          const title = document.createElement('span');
           const time = document.createElement('time');
           a.href = url;
-          a.textContent = post.title;
+          a.title = post.title;
+          title.className = 'truncate';
+          title.textContent = post.title;
           time.textContent = post.date;
-          a.append(time);
+          a.append(title, time);
           results.append(a);
         }
       } catch {

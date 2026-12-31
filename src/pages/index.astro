@@ -50,8 +50,8 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
         <a href="/post/">全部 {posts.length} 篇 <Icon name="arrow" size={16}/></a>
       </div>
       {lead && <article class="lead">
-        <a href={pathOf(lead)}>
-          <h3 class:list={{ translated: lead.data.title.startsWith('【') }}>{lead.data.title}</h3>
+        <a href={pathOf(lead)} title={lead.data.title}>
+          <h3 class:list={['truncate', { translated: lead.data.title.startsWith('【') }]}>{lead.data.title}</h3>
           <time datetime={lead.data.date}>{lead.data.date.replaceAll('-', '.')}</time>
         </a>
         <p>{lead.data.summary}</p>
@@ -82,8 +82,8 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
       <div id="reading-groups" aria-live="polite" aria-atomic="true">
         {selections.map((group, i) => <ul inert={i !== 0}>
           {group.map(post => <li>
-            <a href={pathOf(post)}>
-              <span class:list={{ phrases: post.data.title.includes('：') }}>{post.data.title}</span>
+            <a href={pathOf(post)} title={post.data.title}>
+              <span class="truncate">{post.data.title}</span>
               <time datetime={post.data.date}>{post.data.date.slice(0, 4)}</time>
             </a>
           </li>)}

@@ -90,7 +90,7 @@
 .lead>a,.latest .list a,.reading li a {
   display:flex;align-items:baseline;justify-content:space-between;gap:18px;
 }
-.lead h3,.reading li span {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
+.topics li span {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
 .lead h3 {font:600 23px/1.45 var(--serif);letter-spacing:.012em}
 .lead .translated {margin-left:-.5em}
 .lead p {margin-top:4px;color:var(--soft);font-size:15px;line-height:1.68;text-wrap:pretty;overflow-wrap:anywhere}
@@ -112,12 +112,10 @@
 .reading time,.reading small {color:var(--side-meta);font-size:12.5px;letter-spacing:0}
 .reading time {letter-spacing:.025em}
 /* 各组共用同一格，最长的一组决定高度，换组时下方的时间线保持原位。 */
-#reading-groups {display:grid}
+#reading-groups {display:grid;grid-template-columns:minmax(0,1fr)}
 #reading-groups ul {grid-area:1/1}
 #reading-groups ul[inert] {visibility:hidden}
 #reading-groups a {padding-block:7px;gap:8px;font-size:14px;line-height:1.6}
-#reading-groups span {text-wrap:balance}
-#reading-groups .phrases {word-break:keep-all}
 .reading li a:hover,.timeline a:hover {color:var(--accent)}
 
 /* 年终回顾 */

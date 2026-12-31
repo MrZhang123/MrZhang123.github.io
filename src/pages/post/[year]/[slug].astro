@@ -55,8 +55,8 @@ const ld = {
       </div>
       <Follow/>
       <nav class="siblings" aria-label="相邻文章">
-        {older && <a href={pathOf(older)}><small>← 较早一篇</small>{older.data.title}</a>}
-        {newer ? <a href={pathOf(newer)}><small>较新一篇 →</small>{newer.data.title}</a> :
+        {older && <a href={pathOf(older)} title={older.data.title}><small>← 较早一篇</small><span class="block truncate">{older.data.title}</span></a>}
+        {newer ? <a href={pathOf(newer)} title={newer.data.title}><small>较新一篇 →</small><span class="block truncate">{newer.data.title}</span></a> :
           <a href={annual ? '/series/years/' : '/post/'}><small>更多文章 →</small>{annual ? '全部年终回顾' : '全部文章'}</a>}
       </nav>
     </article>

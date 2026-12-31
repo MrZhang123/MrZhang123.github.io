@@ -5,8 +5,8 @@ const { items, fullDate = false } = Astro.props;
 ---
 <ul class="list">
   {items.map(p => <li>
-    <a href={pathOf(p)}>
-      <span class:list={{ translated:p.data.title.startsWith('【') }}>{p.data.title}</span>
+    <a href={pathOf(p)} title={p.data.title}>
+      <span class:list={['truncate', { translated:p.data.title.startsWith('【') }]}>{p.data.title}</span>
       <time datetime={p.data.date}>{fullDate ? p.data.date.replaceAll('-', '.') : p.data.date.slice(5).replace('-', ' / ')}</time>
     </a>
   </li>)}

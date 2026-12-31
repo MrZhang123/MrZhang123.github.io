@@ -13,7 +13,7 @@ const {g} = Astro.props;
   </header>
   {g.items.map(p => <article class="story">
     <div class="info"><time datetime={p.data.date}>{p.data.date}</time></div>
-    <h3><a href={pathOf(p)}>{p.data.title}</a></h3>
+    <h3><a class="block truncate" href={pathOf(p)} title={p.data.title}>{p.data.title}</a></h3>
     <p>{p.data.summary}</p>
   </article>)}
 </Site>
