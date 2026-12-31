@@ -23,7 +23,7 @@
 
 ## 社交分享与 SEO
 
-- 公共标签由 `src/layouts/Site.astro` 直接写入静态 HTML 的 `<head>`。Open Graph 和 X Card 共用标题、摘要、图片绝对网址和图片说明。保留 `og:site_name`、`og:locale`（`zh_CN`）和 `twitter:card`（`summary_large_image`）。浅色、深色两套 `theme-color` 与 `src/styles/global.css` 的 `--paper` 保持一致。
+- 公共标签由 `src/layouts/Site.astro` 直接写入静态 HTML 的 `<head>`。Open Graph 和 X Card 共用标题、摘要、图片绝对网址和图片说明。保留 `og:site_name` 和 `og:locale`（`zh_CN`）。X 使用 `twitter:card=summary` 小卡片，优先展示缩略图旁的文章标题和域名。浅色、深色两套 `theme-color` 与 `src/styles/global.css` 的 `--paper` 保持一致。
 - 统一读取 `src/site.mjs`。网页 `meta[name="author"]`、`article:author` 和 JSON-LD 的 `author.name` 使用 `Joris`，`twitter:site` 和 `twitter:creator` 使用 `@joris_zhang`。历史文章的 Markdown 和文章索引保留原署名。
 - 文章页按北京时间当天零点将 `date` 和 `updated` 输出为 ISO 8601 格式的 `article:published_time` 和 `article:modified_time`。缺少 `updated` 时沿用 `date`。每个标签单独输出一个 `article:tag`。
 - 构建时通过 `src/pages/og-[season].png.ts` 和 `src/lib/og.ts` 生成 4 张 1200 × 630 的公共 PNG。首页按构建时的北京时间选季节，文章按 `date` 的月份固定选图，月份和北京地标见 `src/seasons.mjs`。不要逐篇生成图片或自动抓取正文首图。秋景沿用旧网址 `/og-default.png`。

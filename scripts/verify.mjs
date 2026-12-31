@@ -59,7 +59,7 @@ async function verifyHead(doc, file) {
   const post = postByPage.get(file);
   const expected = {
     author, 'og:site_name': name, 'og:locale': 'zh_CN', 'og:type': post ? 'article' : 'website',
-    'twitter:card': 'summary_large_image', 'twitter:site': twitter, 'twitter:creator': twitter,
+    'twitter:card': 'summary', 'twitter:site': twitter, 'twitter:creator': twitter,
     'og:description': get('description'),
   };
   for (const [key, value] of Object.entries(expected)) assert.equal(get(key), value, file+' '+key);
