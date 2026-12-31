@@ -1,13 +1,11 @@
 :root.home {
   --side-ink:#414741;
-  --side-meta:#626c64;
   --year-ink:#56675c;
   --year-line:#ccd5ca;
   --year-dot:#a8b9ac;
 }
 :root.home[data-theme=dark] {
   --side-ink:var(--soft);
-  --side-meta:var(--muted);
   --year-ink:var(--soft);
   --year-line:#445a56;
   --year-dot:#76978c;
@@ -98,7 +96,7 @@
 .latest .list li:last-child a {border-bottom:none}
 .home-grid time,.reading small,.timeline a {
   white-space:nowrap;font:400 13px/1.6 var(--digits);font-variant-numeric:tabular-nums;
-  letter-spacing:.012em;color:var(--muted);
+  letter-spacing:.012em;color:var(--meta);
 }
 
 /* 专题和旧文 */
@@ -109,13 +107,14 @@
 #topics svg {color:var(--accent)}
 .reading ul {margin-top:6px}
 .reading li a {gap:10px;padding:6px 0;color:var(--side-ink);font-size:14.5px;line-height:1.55}
-.reading time,.reading small {color:var(--side-meta);font-size:12.5px;letter-spacing:0}
+.reading time,.reading small {font-size:12.5px;letter-spacing:0}
 .reading time {letter-spacing:.025em}
 /* 各组共用同一格，最长的一组决定高度，换组时下方的时间线保持原位。 */
 #reading-groups {display:grid;grid-template-columns:minmax(0,1fr)}
 #reading-groups ul {grid-area:1/1}
 #reading-groups ul[inert] {visibility:hidden}
-#reading-groups a {padding-block:7px;gap:8px;font-size:14px;line-height:1.6}
+#reading-groups a {align-items:flex-start;padding-block:7px;gap:12px;font-size:14px;line-height:1.48}
+#reading-groups span {min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 .reading li a:hover,.timeline a:hover {color:var(--accent)}
 
 /* 年终回顾 */
@@ -141,6 +140,8 @@
   #topics span {display:block;margin-left:auto;color:var(--accent);font:400 13px/1.5 "PingFang SC",sans-serif;letter-spacing:normal}
   .reading ul {margin-top:3px}
   .reading li a,#reading-groups a {font-size:15px;line-height:1.55;padding-block:10px;min-height:44px}
+  #reading-groups a {align-items:center;gap:8px}
+  #reading-groups span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .reading time,.reading small {font-size:13px}
 }
 @media (max-width:760px) {

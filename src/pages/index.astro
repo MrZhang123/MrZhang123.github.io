@@ -83,7 +83,7 @@ const years = (groups.find(group => group.id === 'years')?.items ?? [])
         {selections.map((group, i) => <ul inert={i !== 0}>
           {group.map(post => <li>
             <a href={pathOf(post)} title={post.data.title}>
-              <span class="truncate">{post.data.title}</span>
+              <span class:list={{ 'break-keep': /[：，、]/.test(post.data.title) }}>{post.data.title}</span>
               <time datetime={post.data.date}>{post.data.date.slice(0, 4)}</time>
             </a>
           </li>)}
