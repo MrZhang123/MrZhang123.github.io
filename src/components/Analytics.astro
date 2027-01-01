@@ -4,23 +4,11 @@ interface Props { id: string }
 const { id } = Astro.props;
 ---
 <a class="privacy" href="/privacy/">隐私政策</a>
-<button type="button" id="privacy-settings" aria-controls="analytics-choice" hidden>统计设置</button>
-<aside id="analytics-choice" aria-label="访问统计设置" hidden>
-  <p>允许本站使用 Google Analytics 和 Cookie 统计访问量、阅读情况和来源吗？
-    <a href="/privacy/">了解详情</a>
-  </p>
-  <div>
-    <button type="button" id="analytics-deny">拒绝</button>
-    <button type="button" id="analytics-allow">允许</button>
-  </div>
-</aside>
+<button type="button" id="privacy-settings" role="switch" aria-checked="false" hidden>访问统计</button>
 <script is:inline define:vars={{ id, origin }}>
   // 本地预览、镜像及开启拒绝追踪的浏览器不连接 Google。
   if (location.origin === origin && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
     const settings = document.getElementById('privacy-settings');
-    const panel = document.getElementById('analytics-choice');
-    const deny = document.getElementById('analytics-deny');
-    const allow = document.getElementById('analytics-allow');
     const key = 'analytics-consent';
     let loaded = false;
     function start() {
@@ -39,15 +27,11 @@ const { id } = Astro.props;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
       document.head.appendChild(script);
     }
-    function apply(choice) {
-      panel.hidden = choice === 'yes' || choice === 'no' || location.pathname === '/privacy/';
-      settings.setAttribute('aria-expanded', String(!panel.hidden));
-      settings.setAttribute('aria-label', '统计设置，当前' + (choice === 'yes' ? '已允许' : '未允许'));
-      allow.setAttribute('aria-pressed', String(choice === 'yes'));
-      deny.setAttribute('aria-pressed', String(choice === 'no'));
-      window['ga-disable-' + id] = choice !== 'yes';
-      if (choice === 'yes') start();
-      if (choice === 'no' && (loaded || document.cookie.includes('_ga'))) {
+    function apply(enabled) {
+      settings.setAttribute('aria-checked', String(enabled));
+      window['ga-disable-' + id] = !enabled;
+      if (enabled) return start();
+      if (loaded || document.cookie.includes('_ga')) {
         // 同名 Cookie 可能由脚本按域名写入，也可能只属于当前主机。
         for (const name of ['_ga', '_ga_' + id.slice(2)]) {
           const expired = name + '=; Max-Age=0; Path=/; Secure';
@@ -56,47 +40,35 @@ const { id } = Astro.props;
         }
       }
     }
-    function choose(choice) {
-      try { localStorage.setItem(key, choice); } catch {}
-      apply(choice);
-      settings.focus({preventScroll: true});
-    }
-    settings.hidden = false;
-    settings.onclick = () => {
-      panel.hidden = !panel.hidden;
-      settings.setAttribute('aria-expanded', String(!panel.hidden));
-      if (!panel.hidden) deny.focus({preventScroll: true});
-    };
-    deny.onclick = () => choose('no');
-    allow.onclick = () => choose('yes');
-    window.addEventListener('storage', event => {
-      if (event.key === key || event.key === null) apply(event.newValue);
-    });
     function restore() {
-      let saved;
-      try { saved = localStorage.getItem(key); } catch {}
-      apply(saved);
+      // 沿用原来的偏好键。首次访问默认开启，不把默认值写成读者主动同意。
+      let choice;
+      try { choice = localStorage.getItem(key); } catch { return; }
+      settings.hidden = false;
+      apply(choice !== 'no');
     }
+    settings.onclick = () => {
+      const enabled = settings.getAttribute('aria-checked') !== 'true';
+      try { localStorage.setItem(key, enabled ? 'yes' : 'no'); } catch {}
+      apply(enabled);
+    };
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) restore();
+    });
     window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
     restore();
   }
 </script>
 <style>
   #privacy-settings,.privacy {margin-left:12px;color:var(--meta)}
-  #privacy-settings:hover, aside a {text-decoration:underline;text-underline-offset:3px}
-  aside:not([hidden]) {
-    position:fixed;z-index:5;inset:auto 0 max(12px,env(safe-area-inset-bottom));
-    width:min(680px,94%);margin:auto;padding:12px 16px;display:flex;align-items:center;gap:16px;
-    background:var(--paper);border:1px solid var(--rule);border-radius:8px;
-    color:var(--soft);font-size:14px;box-shadow:0 4px 20px #0001;
+  #privacy-settings {white-space:nowrap;min-height:28px}
+  #privacy-settings:hover {color:var(--accent-strong)}
+  #privacy-settings::after {
+    content:"";display:inline-block;vertical-align:middle;margin-left:5px;
+    width:24px;height:14px;border-radius:7px;
+    background:radial-gradient(circle at 7px 50%,var(--paper) 4px,transparent 5px) var(--muted);
   }
-  aside a {white-space:nowrap;color:var(--accent-strong)}
-  aside div {display:flex;gap:10px;flex:none}
-  aside button {padding:7px 14px;border:1px solid var(--rule);border-radius:5px;color:var(--accent-strong)}
-  aside button:hover {background:var(--surface)}
-  aside button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:var(--paper)}
-  @media(max-width:560px) {
-    aside:not([hidden]) {flex-direction:column;align-items:stretch;gap:10px}
-    aside button {flex:1}
+  #privacy-settings[aria-checked=true]::after {
+    background:radial-gradient(circle at 17px 50%,var(--paper) 4px,transparent 5px) var(--accent);
   }
 </style>

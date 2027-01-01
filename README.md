@@ -87,9 +87,9 @@ npm run new -- selected-essay --from "/path/to/公开定稿.md" --date 2026-12-3
 在 GitHub 仓库的 Settings → Secrets and variables → Actions → Variables 配置以下两个公开值。修改后从 main 重新运行发布工作流。两项独立生效，留空即关闭对应功能。不要填写密码、API 密钥或整段脚本。
 
 - `PUBLIC_GOOGLE_SITE_VERIFICATION` 填 [Search Console](https://search.google.com/search-console/) 为 `https://mrzhang123.github.io/` 网址前缀提供的 HTML 标签中的 `content` 值。发布后验证首页所有权，提交 [站点地图](https://mrzhang123.github.io/sitemap.xml)，验证成功后保留此项。
-- `PUBLIC_GA4_MEASUREMENT_ID` 填 [Google Analytics](https://analytics.google.com/) 网站数据流的衡量 ID（以 `G-` 开头）。正式域名取自 `src/site.mjs`。读者允许后才加载统计脚本，可以在页脚「统计设置」中撤回。启用拒绝追踪或全局隐私控制的浏览器不加载脚本。统计数据只覆盖允许且成功加载脚本的访问。
+- `PUBLIC_GA4_MEASUREMENT_ID` 填 [Google Analytics](https://analytics.google.com/) 网站数据流的衡量 ID（以 `G-` 开头）。正式域名取自 `src/site.mjs`。访问统计默认开启，读者可通过页脚「访问统计」开关关闭。保留旧版的拒绝记录（`analytics-consent=no`）。浏览器启用「请勿跟踪」「全局隐私控制」或禁止读取本地存储时不加载统计脚本。
 
-本地可在未纳入 Git 的 `.env` 中设置同名变量，运行 `npm run build` 后检查首页和文章页。开发模式不输出两项配置，本地预览不会发送访问数据。更换域名时同步检查 Search Console 资源、站点地图和 GA4 网站数据流地址。修改统计行为时同步更新 `src/pages/privacy.astro`，验证首次访问、拒绝、允许和撤回四种状态。
+本地可在未纳入 Git 的 `.env` 中设置同名变量，运行 `npm run build` 后检查首页和文章页。开发模式不输出两项配置，本地预览不会发送访问数据。更换域名时同步检查 Search Console 资源、站点地图和 GA4 网站数据流地址。修改统计行为时同步更新 `src/pages/privacy.astro`，验证首次访问、旧版拒绝记录、关闭后清除 Cookie 和重新开启。
 
 ## 发布到 GitHub Pages
 
