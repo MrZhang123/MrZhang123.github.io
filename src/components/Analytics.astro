@@ -32,7 +32,7 @@ const { id } = Astro.props;
       gtag('config', id, {
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
-        cookie_domain: 'none',
+        cookie_domain: location.hostname,
       });
       const script = document.createElement('script');
       script.async = true;
@@ -47,9 +47,12 @@ const { id } = Astro.props;
       deny.setAttribute('aria-pressed', String(choice === 'no'));
       window['ga-disable-' + id] = choice !== 'yes';
       if (choice === 'yes') start();
-      if (choice === 'no' && loaded) {
+      if (choice === 'no' && (loaded || document.cookie.includes('_ga'))) {
+        // 同名 Cookie 可能由脚本按域名写入，也可能只属于当前主机。
         for (const name of ['_ga', '_ga_' + id.slice(2)]) {
-          document.cookie = name + '=; Max-Age=0; Path=/; Secure';
+          const expired = name + '=; Max-Age=0; Path=/; Secure';
+          document.cookie = expired;
+          document.cookie = expired + '; Domain=' + location.hostname;
         }
       }
     }
