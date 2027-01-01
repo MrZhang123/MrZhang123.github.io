@@ -1,0 +1,99 @@
+---
+import { origin } from '../site.mjs';
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<a class="privacy" href="/privacy/">隐私政策</a>
+<button type="button" id="privacy-settings" aria-controls="analytics-choice" hidden>统计设置</button>
+<aside id="analytics-choice" aria-label="访问统计设置" hidden>
+  <p>允许本站使用 Google Analytics 和 Cookie 统计访问量、阅读情况和来源吗？
+    <a href="/privacy/">了解详情</a>
+  </p>
+  <div>
+    <button type="button" id="analytics-deny">拒绝</button>
+    <button type="button" id="analytics-allow">允许</button>
+  </div>
+</aside>
+<script is:inline define:vars={{ id, origin }}>
+  // 本地预览、镜像及开启拒绝追踪的浏览器不连接 Google。
+  if (location.origin === origin && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+    const settings = document.getElementById('privacy-settings');
+    const panel = document.getElementById('analytics-choice');
+    const deny = document.getElementById('analytics-deny');
+    const allow = document.getElementById('analytics-allow');
+    const key = 'analytics-consent';
+    let loaded = false;
+    function start() {
+      if (loaded) return;
+      loaded = true;
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', id, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        cookie_domain: 'none',
+      });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(script);
+    }
+    function apply(choice) {
+      panel.hidden = choice === 'yes' || choice === 'no' || location.pathname === '/privacy/';
+      settings.setAttribute('aria-expanded', String(!panel.hidden));
+      settings.setAttribute('aria-label', '统计设置，当前' + (choice === 'yes' ? '已允许' : '未允许'));
+      allow.setAttribute('aria-pressed', String(choice === 'yes'));
+      deny.setAttribute('aria-pressed', String(choice === 'no'));
+      window['ga-disable-' + id] = choice !== 'yes';
+      if (choice === 'yes') start();
+      if (choice === 'no' && loaded) {
+        for (const name of ['_ga', '_ga_' + id.slice(2)]) {
+          document.cookie = name + '=; Max-Age=0; Path=/; Secure';
+        }
+      }
+    }
+    function choose(choice) {
+      try { localStorage.setItem(key, choice); } catch {}
+      apply(choice);
+      settings.focus({preventScroll: true});
+    }
+    settings.hidden = false;
+    settings.onclick = () => {
+      panel.hidden = !panel.hidden;
+      settings.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) deny.focus({preventScroll: true});
+    };
+    deny.onclick = () => choose('no');
+    allow.onclick = () => choose('yes');
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) apply(event.newValue);
+    });
+    function restore() {
+      let saved;
+      try { saved = localStorage.getItem(key); } catch {}
+      apply(saved);
+    }
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+    restore();
+  }
+</script>
+<style>
+  #privacy-settings,.privacy {margin-left:12px;color:var(--meta)}
+  #privacy-settings:hover, aside a {text-decoration:underline;text-underline-offset:3px}
+  aside:not([hidden]) {
+    position:fixed;z-index:5;inset:auto 0 max(12px,env(safe-area-inset-bottom));
+    width:min(680px,94%);margin:auto;padding:12px 16px;display:flex;align-items:center;gap:16px;
+    background:var(--paper);border:1px solid var(--rule);border-radius:8px;
+    color:var(--soft);font-size:14px;box-shadow:0 4px 20px #0001;
+  }
+  aside a {white-space:nowrap;color:var(--accent-strong)}
+  aside div {display:flex;gap:10px;flex:none}
+  aside button {padding:7px 14px;border:1px solid var(--rule);border-radius:5px;color:var(--accent-strong)}
+  aside button:hover {background:var(--surface)}
+  aside button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:var(--paper)}
+  @media(max-width:560px) {
+    aside:not([hidden]) {flex-direction:column;align-items:stretch;gap:10px}
+    aside button {flex:1}
+  }
+</style>

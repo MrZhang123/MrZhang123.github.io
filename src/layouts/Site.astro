@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import Subscribe from '../components/Subscribe.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Search from '../components/Search.astro';
+import Analytics from '../components/Analytics.astro';
 import { name, description, author, twitter, paper, defaultShareImage } from '../site.mjs';
 import { absolute, type metadata } from '../lib/posts';
 import type { ShareImage } from '../lib/share';
@@ -24,6 +25,14 @@ const {
 const shareTitle = title || name;
 const fullTitle = title ? title+' · '+name : name;
 const home = Astro.url.pathname === '/';
+const verification = import.meta.env.PROD && import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const measurementId = import.meta.env.PROD && import.meta.env.PUBLIC_GA4_MEASUREMENT_ID?.trim();
+if (verification && !/^[\w-]+$/.test(verification)) {
+  throw new Error('PUBLIC_GOOGLE_SITE_VERIFICATION 只填 HTML 标签中 content 的值');
+}
+if (measurementId && !/^G-[A-Z0-9]+$/.test(measurementId)) {
+  throw new Error('PUBLIC_GA4_MEASUREMENT_ID 需要填写以 G- 开头的衡量 ID');
+}
 const website = {
   '@context': 'https://schema.org', '@type': 'WebSite', name, url: canonical,
   description, inLanguage: 'zh-CN', image: image.url, author: { '@type': 'Person', name: author },
@@ -41,6 +50,7 @@ const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categori
     <title>{fullTitle}</title>
     <meta name="description" content={summary} />
     <meta name="author" content={author} />
+    {home && verification && <meta name="google-site-verification" content={verification} />}
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -114,7 +124,9 @@ const archiveLinks = [['全部文章', '/post/'], ['按分类浏览', '/categori
     </header>
     <main id="main" class="wrap"><slot/></main>
     <footer class="wrap bottom">
-      <span>© 2016–{new Date().getFullYear()} {author}</span>
+      <div>© 2016–{new Date().getFullYear()} {author}
+        {measurementId && <Analytics id={measurementId}/>}
+      </div>
       <nav aria-label="更多链接">
         <a href="/tags/">标签</a>
         <a href="/categories/">分类</a>

@@ -82,6 +82,15 @@ npm run new -- selected-essay --from "/path/to/公开定稿.md" --date 2026-12-3
 
 订阅窗口复制的是 `src/site.mjs` 中正式域名下的地址。本地测试时直接打开 [本地订阅源](http://127.0.0.1:4321/index.xml) 查看当前构建，正式域名在部署后才会更新。
 
+### 搜索表现和访问统计
+
+在 GitHub 仓库的 Settings → Secrets and variables → Actions → Variables 配置以下两个公开值。修改后从 main 重新运行发布工作流。两项独立生效，留空即关闭对应功能。不要填写密码、API 密钥或整段脚本。
+
+- `PUBLIC_GOOGLE_SITE_VERIFICATION` 填 [Search Console](https://search.google.com/search-console/) 为 `https://mrzhang123.github.io/` 网址前缀提供的 HTML 标签中的 `content` 值。发布后验证首页所有权，提交 [站点地图](https://mrzhang123.github.io/sitemap.xml)，验证成功后保留此项。
+- `PUBLIC_GA4_MEASUREMENT_ID` 填 [Google Analytics](https://analytics.google.com/) 网站数据流的衡量 ID（以 `G-` 开头）。正式域名取自 `src/site.mjs`。读者允许后才加载统计脚本，可以在页脚「统计设置」中撤回。启用拒绝追踪或全局隐私控制的浏览器不加载脚本。统计数据只覆盖允许且成功加载脚本的访问。
+
+本地可在未纳入 Git 的 `.env` 中设置同名变量，运行 `npm run build` 后检查首页和文章页。开发模式不输出两项配置，本地预览不会发送访问数据。更换域名时同步检查 Search Console 资源、站点地图和 GA4 网站数据流地址。修改统计行为时同步更新 `src/pages/privacy.astro`，验证首次访问、拒绝、允许和撤回四种状态。
+
 ## 发布到 GitHub Pages
 
 仓库仅维护源码，`.github/workflows/pages.yml` 负责构建 Astro 站点并上传 `dist/`。仓库 Settings → Pages → Build and deployment 下的 Source 保持为 GitHub Actions。[GitHub Pages 设置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

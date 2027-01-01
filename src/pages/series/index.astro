@@ -3,8 +3,9 @@ import Site from '../../layouts/Site.astro';
 import Icon from '../../components/Icon.astro';
 import { published, series } from '../../lib/posts';
 const groups = series(await published());
+const summary = `Joris 的 ${groups.length} 个写作专题，按主题整理成系列，方便连续阅读。包括${groups.map(g => g.title).join('、')}。`;
 ---
-<Site title="专题阅读">
+<Site title="专题阅读" summary={summary}>
   <header class="page-title"><h1>专题阅读</h1></header>
   {groups.map((g,i) => <a href={'/series/'+g.id+'/'} class="series-row">
     <span>0{i+1}</span>

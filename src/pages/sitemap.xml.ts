@@ -2,7 +2,7 @@ import { absolute, published, pathOf, series, terms } from '../lib/posts';
 
 export async function GET() {
   const posts = await published();
-  const paths = ['/', '/post/', '/series/', '/about/', '/tags/', '/categories/',
+  const paths = ['/', '/post/', '/series/', '/about/', '/privacy/', '/tags/', '/categories/',
     ...series(posts).map(g => '/series/' + g.id + '/'),
     ...[...terms(posts,'tags'), ...terms(posts,'categories')].map(g => g.path),
     ...posts.map(pathOf),

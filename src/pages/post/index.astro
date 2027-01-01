@@ -4,8 +4,9 @@ import PostList from '../../components/PostList.astro';
 import { byYear, published } from '../../lib/posts';
 const posts = await published();
 const years = byYear(posts);
+const summary = `按年份浏览 Joris 的 ${posts.length} 篇文章，涵盖软件工程、人工智能、投资和读书笔记。可按年份跳转，也可按分类或标签查找。`;
 ---
-<Site title="文章归档">
+<Site title="文章归档" summary={summary}>
   <header class="page-title"><h1>文章归档</h1>
     <p>共 {posts.length} 篇文章，跨越 {years.length} 个年份。按 <a href="/categories/">分类</a> 或 <a href="/tags/">标签</a> 查找。</p>
   </header>
